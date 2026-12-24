@@ -141,16 +141,42 @@ class Rig:
         return samples, time.perf_counter() - t0
 
 
-def _servers(url: str) -> list[psutil.Process]:
-    port = int(url.rsplit(":", 1)[1])
-    pids = subprocess.run(
-        ["lsof", f"-tiTCP:{port}", "-sTCP:LISTEN"], capture_output=True, text=True, check=False
-    ).stdout.split()
-    found: dict[int, psutil.Process] = {}
-    for pid in pids:
-        p = psutil.Process(int(pid))
-        found |= {q.pid: q for q in [p, *p.children(recursive=True)]}
-    return list(found.values())
+class _Usage:
+    """CPU and memory of the gateway, whether it runs in the compose stack or as a local process."""
+
+    def __init__(self, url: str) -> None:
+        out = subprocess.run(
+            ["docker", "compose", "ps", "-q", "gateway"], capture_output=True, text=True, check=False
+        ).stdout
+        self.container = out.strip()
+        self.processes: list[psutil.Process] = []
+        if not self.container:
+            pids = subprocess.run(
+                ["lsof", f"-tiTCP:{url.rsplit(':', 1)[1]}", "-sTCP:LISTEN"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            found: dict[int, psutil.Process] = {}
+            for pid in pids.stdout.split():
+                p = psutil.Process(int(pid))
+                found |= {q.pid: q for q in [p, *p.children(recursive=True)]}
+            self.processes = list(found.values())
+
+    def read(self) -> tuple[float, float]:
+        """Return CPU seconds used so far and resident memory in MB."""
+        if self.container:
+            cmd = "cat /sys/fs/cgroup/cpu.stat /sys/fs/cgroup/memory.stat"
+            out = subprocess.run(
+                ["docker", "exec", self.container, "sh", "-c", cmd],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout
+            stat = dict(line.split() for line in out.splitlines())
+            return int(stat["usage_usec"]) / 1e6, int(stat["anon"]) / 2**20
+        times = [p.cpu_times() for p in self.processes]
+        return sum(t.user + t.system for t in times), sum(p.memory_info().rss for p in self.processes) / 2**20
 
 
 def _summarise(samples: list[Sample], wall: float) -> dict[str, Any]:
@@ -202,18 +228,17 @@ def _spread(rigs: list[Rig], requests: int) -> dict[str, Any]:
 def run(url: str, requests: int, soak: int = 0) -> dict[str, Any]:
     rig = Rig(url)
     results: dict[str, Any] = {}
-    servers = _servers(url)
+    usage = _Usage(url)
     for scenario, injection in SCENARIOS.items():
         rig.configure(injection)
         rig.drive(10, 200)  # warm-up
         for level in LEVELS:
-            before = [p.cpu_times() for p in servers]
+            cpu0, _ = usage.read()
             samples, wall = rig.drive(level, requests if level > 1 else max(200, requests // 5))
-            after = [p.cpu_times() for p in servers]
+            cpu1, memory = usage.read()
             m = _summarise(samples, wall)
-            cpu = sum(b.user + b.system - a.user - a.system for a, b in zip(before, after, strict=True))
-            m |= {"concurrency": level, "gateway_cpu_percent": round(100 * cpu / wall, 1),
-                  "gateway_rss_mb": round(sum(p.memory_info().rss for p in servers) / 2**20, 1)}  # fmt: skip
+            m |= {"concurrency": level, "gateway_cpu_percent": round(100 * (cpu1 - cpu0) / wall, 1),
+                  "gateway_rss_mb": round(memory, 1)}  # fmt: skip
             results[f"{scenario}@{level}"] = m
             print(
                 f"{scenario}@{level}: {m['requests_per_second']} rps, overhead {m['gateway_overhead']}",
@@ -232,7 +257,7 @@ def run(url: str, requests: int, soak: int = 0) -> dict[str, Any]:
     results["audit_chain"] = {"valid": verify["valid"], "events_verified": verify["events"]}
     return {
         "config": {
-            "gateway_processes": len(servers), "client_processes": 4, "levels": list(LEVELS), "total_requests": total,
+            "gateway": "container" if usage.container else "local process", "gateway_workers": int(os.environ.get("GATEWAY_WORKERS", "4")), "client_processes": 4, "levels": list(LEVELS), "total_requests": total,
             "tool": "demo.database.read", "policies": 1, "note": "synthetic closed-loop traffic; clients share the machine",
         },
         "environment": environment(), "results": results,

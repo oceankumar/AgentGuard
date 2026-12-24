@@ -536,6 +536,7 @@ class Pipeline:
             approval_id=approval.id if approval else None, gateway_ms=0, workspace_id=self.p.workspace_id,
         )  # fmt: skip
         ref: ApprovalRef | None = None
+        audit_started = time.perf_counter()
         with self.stages.run("audit") as d:
             row.gateway_ms = round((time.perf_counter() - self.started) * 1000, 3)
             self.db.add(row)
@@ -564,10 +565,17 @@ class Pipeline:
                 )  # fmt: skip
                 self.db.add(pending)
                 ref = ApprovalRef(id=pending.id, status="pending", expires_at=expires)
-            trace_row = ExecutionTrace(request_id=rid, stages=list(self.stages.items))
+            # The stored trace commits together with the audit event, so if it exists, so does the event.
+            audited = {
+                "stage": "audit",
+                "status": "ok",
+                "duration_ms": round((time.perf_counter() - audit_started) * 1000, 3),
+                "detail": {"recorded": "in the same transaction as the decision"},
+            }
+            trace_row = ExecutionTrace(request_id=rid, stages=[*self.stages.items, audited])
             self.db.add(trace_row)
             await self._incident(rid, agent, req.tool, v)
-            await audit.append_and_commit(
+            await audit.enqueue(
                 self.db, self.p.workspace_id, "gateway.decision", actor=self.p.actor, request_id=rid, agent_id=agent.id,
                 decision=v.decision.value, tool=req.tool, mode=mode, reason=reason, risk_score=risk.score,
                 risk_version=risk.version, detector_version=detector_version, gateway_ms=row.gateway_ms,
@@ -575,7 +583,10 @@ class Pipeline:
                 approval_id=str(approval.id) if approval else str(ref.id) if ref else None,
                 findings=[{"category": f.category, "rule": f.rule, "severity": f.severity.value} for f in v.findings[:20]],
             )  # fmt: skip
-            d["committed"] = True
+            await self.db.commit()
+            # Nothing may run, and nobody is told anything, before the event is part of the chain.
+            await self.state.sealer.seal(self.p.workspace_id)
+            d["recorded"] = "in the same transaction as the decision"
         if v.decision is Decision.BLOCK:
             try:
                 await record_block(self.state.redis, agent.id)
@@ -717,11 +728,13 @@ class Pipeline:
         trace_row.stages = list(self.stages.items)
         self._add_findings(row.id, row.agent_id, found)
         self.db.add_all(t for t in self._tokens if t not in self.db)
-        await audit.append_and_commit(
+        await audit.enqueue(
             self.db, self.p.workspace_id, "gateway.execution", actor=self.p.actor, request_id=row.id, agent_id=row.agent_id,
             decision=row.decision, tool=row.tool_name, status=status, error=error, tool_ms=tool_ms,
             findings=[{"category": f.category, "rule": f.rule, "severity": f.severity.value} for f in found[:20]],
         )  # fmt: skip
+        await self.db.commit()
+        self.state.sealer.seal_soon(self.p.workspace_id)
 
     async def report_output(self, request_id: uuid.UUID, report: OutputReport) -> OutputVerdict:
         """Inspect what an externally executed tool returned, before the agent sees it."""

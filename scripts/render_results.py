@@ -80,7 +80,7 @@ benchmarks = f"""# Benchmarks
 
 Measured on {env["date"]} on one laptop: {
     machine
-}. Postgres, Redis and OPA ran in Docker on the same machine. Raw results are in [benchmarks/reports](../benchmarks/reports).
+}. The load test ran against the container stack on the same machine. Raw results are in [benchmarks/reports](../benchmarks/reports).
 
 ## Targets and results
 
@@ -263,9 +263,9 @@ The tool itself took {
 - **Model start-up.** Loading takes {R["cold_start"]["load_ms"]:.0f} ms, the first score {
     R["cold_start"]["first_score_ms"]:.1f} ms, later ones {R["cold_start"]["warm_score_ms"]:.1f} ms.
 
-Clients, gateway and databases shared one laptop in normal desktop use, so these are not capacity figures for a deployment.
+Clients, gateway and databases shared one laptop in normal desktop use, so these are not capacity figures for a deployment. The stack ran in containers, as `make up` starts it.
 
-**What limits a single workspace.** Its audit events form one ordered chain, so its commits take turns. Moving the disk flush and everything else out of that critical section cut the median for a single agent and raised throughput at 100 agents, but each append still costs a database round trip. Beyond that point more agents only add waiting. Batching several requests into one append is the next step; more workspaces scale independently until CPU runs out.
+**What limits it.** The CPU. With 100 agents, the four gateway workers were fully busy while Postgres and the clients competed for the same ten cores; from about ten agents on, more agents only wait longer. A request costs roughly 7 ms of Python time. An earlier design queued every request for one audit lock per workspace, and [ADR 6](adr/0006-audit-chain-in-the-database.md) describes how that queue was removed.
 
 ## Reproduce
 
@@ -274,7 +274,7 @@ make benchmark
 ```
 
 ```bash
-GATEWAY_WORKERS=4 make gateway
+GATEWAY_WORKERS=4 make up
 ```
 
 ```bash

@@ -33,6 +33,7 @@ def build() -> Worker[Any]:
         cron_jobs=[
             CronJob(jobs.expire_approvals, cron="* * * * *", timeout=60),
             CronJob(jobs.close_interrupted, cron="* * * * *", timeout=60),
+            CronJob(jobs.seal_leftover_audit, cron="* * * * *", timeout=60),
             CronJob(jobs.roll_up_usage, cron="*/5 * * * *", timeout=120),
             CronJob(jobs.anchor_audit_heads, cron="0 * * * *", timeout=60),
             CronJob(jobs.enforce_retention, cron="17 3 * * *", timeout=1800),

@@ -87,7 +87,7 @@ benchmark: datasets ## Reproduce the detection and policy benchmarks
 	venv/bin/agentguard-bench sensitive
 	@$(WITH_ENV) venv/bin/agentguard-bench authorization
 
-benchmark-load: ## Load-test a gateway running on :8000 (GATEWAY_WORKERS=4 make gateway)
+benchmark-load: ## Load-test the stack on :8000 (GATEWAY_WORKERS=4 make up)
 	@$(WITH_ENV) AGENTGUARD_BENCH_OUTAGE=1 venv/bin/agentguard-bench load --requests 2000 --soak 75000
 
 coverage: ## Measure test coverage into benchmarks/reports/coverage.json

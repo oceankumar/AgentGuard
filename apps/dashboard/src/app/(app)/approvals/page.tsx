@@ -33,7 +33,7 @@ function Card({ a }: { a: S["ApprovalOut"] }) {
       </div>
       <div className="grid gap-5 p-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-3">
-          <div><p className="text-muted-foreground mb-1 text-xs">Why approval is needed</p><ul className="space-y-0.5">{a.reasons.map((r) => <li key={r}>{words(r)}</li>)}</ul></div>
+          <div><p className="text-muted-foreground mb-1 text-xs">Why approval is needed</p><ul className="space-y-0.5">{a.reasons.map((r) => <li key={r}>{r}</li>)}</ul></div>
           <div><p className="text-muted-foreground mb-1 text-xs">Arguments, redacted</p><Json value={a.arguments} /></div>
         </div>
         <div className="min-w-0 space-y-3">

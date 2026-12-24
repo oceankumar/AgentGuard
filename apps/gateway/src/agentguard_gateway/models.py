@@ -14,6 +14,7 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    Identity,
     Index,
     Integer,
     MetaData,
@@ -345,8 +346,18 @@ class AuditHead(TenantMixin, Base):
     pruned_hash: Mapped[str] = mapped_column(String(64))
 
 
+class AuditOutbox(TenantMixin, Base):
+    """Committed events waiting to join the chain. The runtime role reaches it only through functions."""
+
+    __tablename__ = "audit_outbox"
+    __table_args__ = (Index("ix_audit_outbox_workspace", "workspace_id", "id"),)
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    event_id: Mapped[uuid.UUID]
+    body: Mapped[str] = mapped_column(Text)
+
+
 class AuditEvent(TenantMixin, Base):
-    """Written only through the ``append_audit`` database function."""
+    """Written only by database functions."""
 
     __tablename__ = "audit_events"
     __table_args__ = (

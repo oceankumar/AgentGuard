@@ -144,6 +144,15 @@ async def enforce_retention(ctx: Ctx) -> dict[str, int]:
     return removed
 
 
+async def seal_leftover_audit(ctx: Ctx) -> int:
+    """Seal events that a gateway committed but could not seal before it stopped."""
+    db: Database = ctx["db"]
+    async with db.session(unscoped=True) as s:
+        n = await s.scalar(text("SELECT seal_all_audit()"))
+        await s.commit()
+    return n or 0
+
+
 async def anchor_audit_heads(ctx: Ctx) -> int:
     """Log signed chain heads. Shipped off-host, they expose a rewritten audit table."""
     db: Database = ctx["db"]

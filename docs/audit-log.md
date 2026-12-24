@@ -8,7 +8,7 @@ hash = sha256(previous_hash | sequence | body)
 
 **Tamper-evident, not immutable.** Changing, removing or reordering an event breaks verification. Someone who can rewrite the entire table can also recompute the chain, so compare the head with a copy kept elsewhere. The worker logs each head hourly with a signature made with the server key. Ship those log lines (`audit_anchor`) to storage the database administrators cannot change.
 
-**Who can write.** The runtime role can only call `append_audit`. It cannot insert, update or delete rows. A trigger stops the table's owner from doing so by accident.
+**Who can write.** The runtime role can only call the audit functions. It cannot insert, update or delete rows. Request events commit together with their decision, then join the chain before the tool runs ([ADR 6](adr/0006-audit-chain-in-the-database.md)). A trigger stops the table's owner from doing so by accident.
 
 **Verify.** Use *Audit Logs → Verify chain*, or:
 

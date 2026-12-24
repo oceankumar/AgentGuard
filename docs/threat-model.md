@@ -9,7 +9,7 @@
 | Upstream MCP server to proxy | Proxy configuration | Tool names, descriptions and results |
 | Browser to dashboard | Session and role | Any origin outside the allowlist |
 | Workspace to workspace | The bound session | Every other tenant |
-| Runtime role to audit log | `append_audit` | The gateway process itself |
+| Runtime role to audit log | Database functions | The gateway process itself |
 
 **Assumed attacker.** Controls content that an agent reads, or the agent itself through injection, or holds an account or API key in another workspace. **Not covered:** an attacker with the server's secret key, the database owner role, or root on the host.
 

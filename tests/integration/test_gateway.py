@@ -47,6 +47,26 @@ async def test_unassigned_unknown_and_disabled_tools_are_denied(tenant):
     assert await tenant.rows("outbox") == []
 
 
+async def test_trace_covers_the_whole_lifecycle(tenant):
+    async def stages(tool, args):
+        rid = (await tenant.call(tool, args)).json()["request_id"]
+        return [
+            s["stage"] for s in (await tenant.client.get(f"/gateway/requests/{rid}/trace")).json()["stages"]
+        ]
+
+    start = [
+        "authentication",
+        "resolution",
+        "authorization",
+        "policy",
+        "inspection",
+        "risk_decision",
+        "audit",
+    ]
+    assert await stages("nope", {}) == start
+    assert await stages("database.read", {"resource": "x"}) == [*start, "execution", "output_inspection"]
+
+
 async def test_suspended_agent_is_denied(tenant):
     await tenant.client.patch(f"/agents/{tenant.agent_id}", json={"status": "suspended"})
     assert (await tenant.call("database.read", {"resource": "x"})).json()["findings"][0][
@@ -246,13 +266,30 @@ async def test_failure_of_redis_denies(tenant, app, monkeypatch):
     assert await tenant.rows("table:orders") == []
 
 
-async def test_failure_to_audit_prevents_execution(tenant, monkeypatch):
+@pytest.mark.parametrize("step", ["_ENQUEUE", "_SEAL"])
+async def test_failure_to_audit_prevents_execution(tenant, monkeypatch, step):
     from agentguard_gateway.services import audit
     from sqlalchemy import text
 
-    monkeypatch.setattr(audit, "_APPEND", text("SELECT no_such_function(:ws, :id, :body)"))
-    assert (await tenant.call("database.write", WRITE)).status_code == 503
-    assert await tenant.rows("table:orders") == []
+    with monkeypatch.context() as m:
+        params = "(:ws)" if step == "_SEAL" else "(:ws, :id, :body)"
+        m.setattr(audit, step, text(f"SELECT no_such_function{params}"))
+        assert (await tenant.call("database.write", WRITE)).status_code == 503
+        assert await tenant.rows("table:orders") == []
+    # Whatever had been committed is sealed later, and the chain is intact.
+    assert (await tenant.client.get("/audit/verify")).json()["valid"]
+
+
+async def test_concurrent_requests_share_seals_and_keep_one_chain(tenant):
+    await asyncio.gather(*(tenant.call("database.read", {"resource": "x"}) for _ in range(40)))
+    v = (await tenant.client.get("/audit/verify")).json()
+    assert v["valid"], v
+    events = (await tenant.client.get("/audit", params={"action": "gateway.", "limit": 200})).json()["items"]
+    assert len(events) == 80
+    first = {}
+    for e in reversed(events):  # a decision always precedes its own execution
+        first.setdefault(e["request_id"], e["action"])
+    assert set(first.values()) == {"gateway.decision"}
 
 
 async def test_signal_rule_applies_after_inspection(tenant):

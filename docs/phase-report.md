@@ -31,8 +31,7 @@ What was built against the specification, phase by phase. Test commands: `make t
 
 ## Backlog, in order
 
-1. Batched audit appends for higher throughput per workspace
-2. More training data for short injections and for harmless text with trigger words, evaluated on a **new** held-out split
-3. Row-level security in Postgres
-4. Per-request script nonces in the dashboard
-5. MCP resources and prompts in the proxy
+1. More training data for short injections and for harmless text with trigger words, evaluated on a **new** held-out split
+2. Row-level security in Postgres
+3. Per-request script nonces in the dashboard
+4. MCP resources and prompts in the proxy

@@ -1,8 +1,8 @@
 """Append-only, hash-chained audit log.
 
-Each workspace has its own chain: ``hash = sha256(prev_hash | seq | body)``. ``append_audit`` runs
-in the database, holds a short per-workspace lock and is the only write path granted to the
-runtime role. The chain makes tampering *evident*, not impossible: whoever can rewrite the whole
+Each workspace has its own chain: ``hash = sha256(prev_hash | seq | body)``. Only database functions
+write it; the runtime role has no other access. Configuration changes use ``append``. Requests use
+``enqueue`` and a :class:`Sealer`, because they are too frequent to queue for the chain one by one. The chain makes tampering *evident*, not impossible: whoever can rewrite the whole
 table can also recompute it, so anchor the head hash somewhere else (see docs/audit-log.md).
 """
 
@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 import uuid
 from datetime import UTC, datetime
 from typing import Any
@@ -20,15 +21,14 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from agentguard_gateway.crypto import canonical
+from agentguard_gateway.db import Database
 from agentguard_gateway.models import AuditEvent, AuditHead
 
+log = logging.getLogger(__name__)
 GENESIS = "0" * 64
 _APPEND = text("SELECT append_audit(:ws, :id, :body)")
-_NO_WAIT = text("SET LOCAL synchronous_commit TO off")
-_FLUSH_WAL = text("SELECT pg_logical_emit_message(false, 'agentguard', '', true)")
-
-
-_locks: WeakValueDictionary[uuid.UUID, asyncio.Lock] = WeakValueDictionary()
+_ENQUEUE = text("SELECT enqueue_audit(:ws, :id, :body)")
+_SEAL = text("SELECT seal_audit(:ws)")
 
 
 def _event(
@@ -48,24 +48,60 @@ async def append(db: AsyncSession, workspace_id: uuid.UUID, action: str, **event
     await db.execute(_APPEND, {"ws": workspace_id, "id": uuid.uuid4(), "body": _event(action, **event)})
 
 
-async def append_and_commit(db: AsyncSession, workspace_id: uuid.UUID, action: str, **event: Any) -> None:
-    """Append and commit for the request path. Returns once the transaction is on disk.
+async def enqueue(db: AsyncSession, workspace_id: uuid.UUID, action: str, **event: Any) -> None:
+    """Add an event to the current transaction without locking the chain.
 
-    The chain lock is the one thing all requests of a workspace share, so as little as possible
-    happens while it is held:
-
-    * An in-process lock lets one connection per gateway process queue for it, instead of all.
-    * The commit does not wait for the disk while holding it. The wait comes afterwards, where
-      concurrent requests share one flush. A crash in between loses the transaction, but by then
-      nothing has run and nobody has been answered.
+    It commits together with what it describes. Seal it with :class:`Sealer` before acting on it.
     """
     await db.flush()
-    await db.execute(_NO_WAIT)
-    params = {"ws": workspace_id, "id": uuid.uuid4(), "body": _event(action, **event)}
-    async with _locks.setdefault(workspace_id, asyncio.Lock()):
-        await db.execute(_APPEND, params)
-        await db.commit()
-    await db.execute(_FLUSH_WAL)
+    await db.execute(_ENQUEUE, {"ws": workspace_id, "id": uuid.uuid4(), "body": _event(action, **event)})
+
+
+class Sealer:
+    """Moves committed events from the outbox into the hash chain, many requests per transaction.
+
+    The chain is strictly ordered, so sealing takes turns. Requests that arrive while one batch is
+    being sealed share the next one, which keeps the cost per request falling as load rises.
+    """
+
+    def __init__(self, database: Database) -> None:
+        self._db = database
+        self._next: dict[uuid.UUID, asyncio.Task[None]] = {}
+        self._locks: WeakValueDictionary[uuid.UUID, asyncio.Lock] = WeakValueDictionary()
+
+    def _join(self, ws: uuid.UUID) -> asyncio.Task[None]:
+        task = self._next.get(ws)
+        if task is None:
+            task = self._next[ws] = asyncio.create_task(self._run(ws))
+        return task
+
+    async def seal(self, ws: uuid.UUID) -> None:
+        """Return once everything this caller has committed is part of the chain, or raise."""
+        # Shielded: one disconnecting client must not cancel the batch for the others.
+        await asyncio.shield(self._join(ws))
+
+    def seal_soon(self, ws: uuid.UUID) -> None:
+        """For events nothing depends on any more. The worker picks up whatever this misses."""
+        self._join(ws).add_done_callback(_log_failure)
+
+    async def _run(self, ws: uuid.UUID) -> None:
+        async with self._locks.setdefault(ws, asyncio.Lock()):
+            # From here on, new callers may have committed too late for this batch.
+            del self._next[ws]
+            async with self._db.session(ws) as s:
+                while (await s.scalar(_SEAL, {"ws": ws}) or 0) >= 1000:
+                    await s.commit()
+                await s.commit()
+
+
+def _log_failure(task: asyncio.Task[None]) -> None:
+    if not task.cancelled() and (exc := task.exception()):
+        log.warning("audit sealing failed, leaving it to the worker: %s", type(exc).__name__)
+
+
+async def seal_now(db: AsyncSession) -> None:
+    """Seal the bound workspace's waiting events, so that a reader sees everything up to now."""
+    await db.execute(_SEAL, {"ws": db.info["workspace_id"]})
     await db.commit()
 
 
@@ -75,6 +111,7 @@ def chain_hash(prev: str, seq: int, body: str) -> str:
 
 async def verify(db: AsyncSession) -> dict[str, Any]:
     """Recompute the bound workspace's chain and report the first inconsistency, if any."""
+    await seal_now(db)
     head = await db.scalar(select(AuditHead))
     if head is None:
         return {"valid": True, "events": 0, "head_seq": 0, "head_hash": GENESIS, "pruned_through": 0}

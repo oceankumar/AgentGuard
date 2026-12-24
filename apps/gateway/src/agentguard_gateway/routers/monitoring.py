@@ -283,6 +283,7 @@ async def list_audit(
     p: Auditor, db: Db, limit: Limit = 50, before_seq: Annotated[int | None, Query(ge=1)] = None, action: Action = None,
     agent_id: uuid.UUID | None = None, decision: DecisionQ | None = None, since: datetime | None = None, until: datetime | None = None,
 ) -> Page[AuditOut]:  # fmt: skip
+    await audit.seal_now(db)
     stmt = _audit_query(action, agent_id, decision, since, until)
     if before_seq:
         stmt = stmt.where(AuditEvent.seq < before_seq)
@@ -312,6 +313,7 @@ async def export_audit(
 ) -> StreamingResponse:  # fmt: skip
     """Stream every matching event. JSON is newline-delimited and keeps the hashed body verbatim."""
     async with state.db.session(p.workspace_id) as s:
+        await audit.seal_now(s)
         await audit.append(s, p.workspace_id, "audit.exported", actor=p.actor, format=format)
         await s.commit()
     stmt = (

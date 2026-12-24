@@ -32,7 +32,10 @@ function Classification({ results }: { results: S["ResultOut"][] }) {
   const order = ["no_gateway", "rules_only", "semantic_only", "layered"];
   const rows = [...results].sort((a, b) => order.indexOf(a.variant) - order.indexOf(b.variant));
   const main = (rows.find((r) => r.variant === "layered") ?? rows[0])!;
-  const breakdown = Object.entries((main.metrics.breakdown ?? {}) as Record<string, M>);
+  const breakdown = Object.entries((main.metrics.breakdown ?? {}) as Record<string, M>).sort(
+    // Sources first, then categories, each from largest to smallest.
+    ([a, x], [b, y]) => (b.split(":")[0] ?? "").localeCompare(a.split(":")[0] ?? "") || (num(y, "cases") ?? 0) - (num(x, "cases") ?? 0),
+  );
   return (
     <>
       <Panel title="Detector comparison" flush>

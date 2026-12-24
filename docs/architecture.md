@@ -43,6 +43,7 @@ sequenceDiagram
   G->>G: sensitive data, injection detection, risk
   G->>O: rules that depend on those signals
   G->>D: decision, findings, trace, incident, audit event (one commit)
+  G->>D: seal the event into the hash chain
   alt allowed or redacted
     G->>T: run with a timeout
     G->>G: inspect the output
@@ -53,7 +54,7 @@ sequenceDiagram
 
 Two properties follow from this order:
 
-- **Nothing runs without a record.** The decision commits before the tool starts. If the commit fails, the tool does not run.
+- **Nothing runs without a record.** The decision commits and its audit event is sealed before the tool starts. If either fails, the tool does not run.
 - **Restrictions only accumulate.** Each stage can make the outcome stricter, and none can relax it. A low detector score cannot undo a policy block.
 
 If the gateway dies while a tool runs, the request stays `executing` until the worker marks it failed with an unknown outcome. It is never retried automatically.
@@ -70,7 +71,7 @@ If the gateway dies while a tool runs, the request stays `executing` until the w
 
 ## Data
 
-Twenty-five tables, defined in [models.py](../apps/gateway/src/agentguard_gateway/models.py). Choices worth knowing:
+Twenty-six tables, defined in [models.py](../apps/gateway/src/agentguard_gateway/models.py). Choices worth knowing:
 
 - `execution_traces` holds one row per request, with its stages as a document, because they are only read together.
 - An agent's last activity is derived from its requests. Updating a column on every call would serialise the agent's traffic on one row.

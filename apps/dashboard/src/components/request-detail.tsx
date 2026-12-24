@@ -51,7 +51,7 @@ export function RequestDetail({ id }: { id: string }) {
         <div>
           <Section title="Decision">
             <div className="mb-3 flex flex-wrap items-center gap-2"><DecisionTag decision={r.decision} /><StateTag state={r.status} /></div>
-            <p className="mb-3">{words(r.reason)}</p>
+            <p className="mb-3">{r.reason}</p>
             <Facts items={[
               ["Agent", r.agent_id ? <TextLink key="a" href={`/agents/${r.agent_id}`}>{r.agent_name}</TextLink> : r.agent_name],
               ["Tool", <code key="t" className="font-mono text-xs">{r.tool_name}</code>],

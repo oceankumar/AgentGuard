@@ -90,7 +90,7 @@ flowchart LR
   H[Reviewer] --> W[Dashboard] --> G
 ```
 
-The decision and its audit event are committed before the tool starts. [Architecture](docs/architecture.md) follows a request step by step.
+The decision and its audit event are on record before the tool starts. [Architecture](docs/architecture.md) follows a request step by step.
 
 ![Trace of a blocked request](docs/images/trace.png)
 
@@ -102,7 +102,6 @@ The decision and its audit event are committed before the tool starts. [Architec
 
 ## Roadmap
 
-- Batched audit appends, to raise the throughput of a single workspace
 - Row-level security in Postgres as a second isolation layer
 - Better detection of short, mild injections, with fewer false alarms on trigger words
 - Names and addresses in sensitive-data detection, through a Presidio adapter

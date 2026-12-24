@@ -74,7 +74,7 @@ export default function PlaygroundPage() {
                 <div className="space-y-5" aria-live="polite">
                   <div>
                     <div className="flex flex-wrap items-center gap-2"><DecisionTag decision={r.decision} /><StateTag state={r.status} /><span className="text-muted-foreground ml-auto tabular-nums">Gateway {ms(r.processing_time_ms)}{r.tool_time_ms ? `, tool ${ms(r.tool_time_ms)}` : ""}</span></div>
-                    <p className="mt-2">{words(r.reason)}</p>
+                    <p className="mt-2">{r.reason}</p>
                     {r.approval && <p className="mt-1"><TextLink href="/approvals">Review it in Approvals</TextLink></p>}
                   </div>
                   <Trace trace={run.data.trace} key={r.request_id} columns={3} />
