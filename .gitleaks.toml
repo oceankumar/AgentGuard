@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Published sample JWT used as a detector test case"
+paths = ['''^tests/unit/test_security_engines\.py$''']
+regexes = ['''eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiIxMjM0In0\.''']
+
+[[allowlists]]
+description = "SHA-256 checksums of the pinned model files"
+paths = ['''^benchmarks/src/agentguard_bench/train\.py$''']
+regexes = ['''be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037''']
