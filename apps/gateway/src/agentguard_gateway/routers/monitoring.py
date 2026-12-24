@@ -427,7 +427,7 @@ async def overview(p: Reader, db: Db, range: Range = "24h", environment: Env | N
                func.count(func.distinct(GatewayRequest.agent_id)), _pct(0.5), _pct(0.95)).select_from(GatewayRequest).where(*where)
     )).one()  # fmt: skip
     bucket = func.date_bin(
-        cast(f"{int(step.total_seconds())} seconds", INTERVAL),
+        cast(step, INTERVAL),
         GatewayRequest.created_at,
         datetime(2025, 1, 1, tzinfo=UTC),
     )

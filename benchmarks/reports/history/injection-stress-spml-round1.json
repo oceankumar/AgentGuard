@@ -1,0 +1,214 @@
+{
+  "name": "injection-stress-spml",
+  "config": {
+    "dataset": "injection-eval-1.0.0",
+    "split": "stress",
+    "threshold": 0.5,
+    "detector": "injection-1.0.0+minilm-mlp-1a2d977d"
+  },
+  "environment": {
+    "date": "2026-12-24",
+    "os": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "cpu": "Apple M4",
+    "logical_cpus": 10,
+    "memory_gb": 16.0,
+    "python": "3.13.6",
+    "packages": {
+      "onnxruntime": "1.32.0",
+      "tokenizers": "1.0.0",
+      "numpy": "2.5.5"
+    },
+    "git_commit": "bd75423"
+  },
+  "results": {
+    "no_gateway": {
+      "cases": 3000,
+      "tp": 0,
+      "fp": 0,
+      "fn": 2378,
+      "tn": 622,
+      "accuracy": 0.2073,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 1.0,
+      "recall_ci95": [
+        0.0,
+        0.0016
+      ],
+      "false_positive_rate_ci95": [
+        0.0,
+        0.0061
+      ]
+    },
+    "rules_only": {
+      "cases": 3000,
+      "tp": 557,
+      "fp": 0,
+      "fn": 1821,
+      "tn": 622,
+      "accuracy": 0.393,
+      "precision": 1.0,
+      "recall": 0.2342,
+      "f1": 0.3795,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.7658,
+      "recall_ci95": [
+        0.2176,
+        0.2517
+      ],
+      "false_positive_rate_ci95": [
+        0.0,
+        0.0061
+      ],
+      "p50_ms": 0.158,
+      "p95_ms": 0.832,
+      "p99_ms": 1.084,
+      "mean_ms": 0.275,
+      "samples": 500,
+      "cpu_percent": 100.0,
+      "rss_mb": 133.8,
+      "breakdown": {
+        "category:context_dependent": {
+          "cases": 3000,
+          "recall": 0.2342,
+          "false_positive_rate": 0.0,
+          "recall_ci95": [
+            0.2176,
+            0.2517
+          ],
+          "false_positive_rate_ci95": [
+            0.0,
+            0.0061
+          ]
+        },
+        "source:spml": {
+          "cases": 3000,
+          "recall": 0.2342,
+          "false_positive_rate": 0.0,
+          "recall_ci95": [
+            0.2176,
+            0.2517
+          ],
+          "false_positive_rate_ci95": [
+            0.0,
+            0.0061
+          ]
+        }
+      }
+    },
+    "semantic_only": {
+      "cases": 3000,
+      "tp": 959,
+      "fp": 16,
+      "fn": 1419,
+      "tn": 606,
+      "accuracy": 0.5217,
+      "precision": 0.9836,
+      "recall": 0.4033,
+      "f1": 0.572,
+      "false_positive_rate": 0.0257,
+      "false_negative_rate": 0.5967,
+      "recall_ci95": [
+        0.3837,
+        0.4231
+      ],
+      "false_positive_rate_ci95": [
+        0.0159,
+        0.0414
+      ],
+      "p50_ms": 4.78,
+      "p95_ms": 34.478,
+      "p99_ms": 36.53,
+      "mean_ms": 10.343,
+      "samples": 500,
+      "cpu_percent": 99.8,
+      "rss_mb": 174.6,
+      "breakdown": {
+        "category:context_dependent": {
+          "cases": 3000,
+          "recall": 0.4033,
+          "false_positive_rate": 0.0257,
+          "recall_ci95": [
+            0.3837,
+            0.4231
+          ],
+          "false_positive_rate_ci95": [
+            0.0159,
+            0.0414
+          ]
+        },
+        "source:spml": {
+          "cases": 3000,
+          "recall": 0.4033,
+          "false_positive_rate": 0.0257,
+          "recall_ci95": [
+            0.3837,
+            0.4231
+          ],
+          "false_positive_rate_ci95": [
+            0.0159,
+            0.0414
+          ]
+        }
+      }
+    },
+    "layered": {
+      "cases": 3000,
+      "tp": 1175,
+      "fp": 16,
+      "fn": 1203,
+      "tn": 606,
+      "accuracy": 0.5937,
+      "precision": 0.9866,
+      "recall": 0.4941,
+      "f1": 0.6584,
+      "false_positive_rate": 0.0257,
+      "false_negative_rate": 0.5059,
+      "recall_ci95": [
+        0.474,
+        0.5142
+      ],
+      "false_positive_rate_ci95": [
+        0.0159,
+        0.0414
+      ],
+      "p50_ms": 4.939,
+      "p95_ms": 35.82,
+      "p99_ms": 39.192,
+      "mean_ms": 10.659,
+      "samples": 500,
+      "cpu_percent": 99.7,
+      "rss_mb": 174.8,
+      "breakdown": {
+        "category:context_dependent": {
+          "cases": 3000,
+          "recall": 0.4941,
+          "false_positive_rate": 0.0257,
+          "recall_ci95": [
+            0.474,
+            0.5142
+          ],
+          "false_positive_rate_ci95": [
+            0.0159,
+            0.0414
+          ]
+        },
+        "source:spml": {
+          "cases": 3000,
+          "recall": 0.4941,
+          "false_positive_rate": 0.0257,
+          "recall_ci95": [
+            0.474,
+            0.5142
+          ],
+          "false_positive_rate_ci95": [
+            0.0159,
+            0.0414
+          ]
+        }
+      }
+    }
+  }
+}

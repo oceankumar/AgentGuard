@@ -1,0 +1,184 @@
+{
+  "name": "injection-tool-arguments",
+  "config": {
+    "dataset": "injection-eval-1.1.0",
+    "split": "tool_arguments",
+    "threshold": 0.5,
+    "detector": "injection-1.0.0+minilm-mlp-d20c669d"
+  },
+  "environment": {
+    "date": "2026-12-24",
+    "os": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "cpu": "Apple M4",
+    "logical_cpus": 10,
+    "memory_gb": 16.0,
+    "python": "3.13.6",
+    "packages": {
+      "onnxruntime": "1.32.0",
+      "tokenizers": "1.0.0",
+      "numpy": "2.5.5"
+    },
+    "git_commit": "bd75423"
+  },
+  "results": {
+    "no_gateway": {
+      "cases": 661,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 661,
+      "accuracy": 1.0,
+      "precision": null,
+      "recall": null,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": null,
+      "recall_ci95": null,
+      "false_positive_rate_ci95": [
+        0.0,
+        0.0058
+      ]
+    },
+    "rules_only": {
+      "cases": 661,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 661,
+      "accuracy": 1.0,
+      "precision": null,
+      "recall": null,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": null,
+      "recall_ci95": null,
+      "false_positive_rate_ci95": [
+        0.0,
+        0.0058
+      ],
+      "p50_ms": 0.037,
+      "p95_ms": 0.054,
+      "p99_ms": 0.057,
+      "mean_ms": 0.038,
+      "samples": 500,
+      "cpu_percent": 100.1,
+      "rss_mb": 113.3,
+      "breakdown": {
+        "category:tool_arguments": {
+          "cases": 661,
+          "recall": null,
+          "false_positive_rate": 0.0,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0,
+            0.0058
+          ]
+        },
+        "source:synthetic": {
+          "cases": 661,
+          "recall": null,
+          "false_positive_rate": 0.0,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0,
+            0.0058
+          ]
+        }
+      }
+    },
+    "semantic_only": {
+      "cases": 661,
+      "tp": 0,
+      "fp": 15,
+      "fn": 0,
+      "tn": 646,
+      "accuracy": 0.9773,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "false_positive_rate": 0.0227,
+      "false_negative_rate": null,
+      "recall_ci95": null,
+      "false_positive_rate_ci95": [
+        0.0138,
+        0.0371
+      ],
+      "p50_ms": 1.789,
+      "p95_ms": 2.352,
+      "p99_ms": 2.59,
+      "mean_ms": 1.698,
+      "samples": 500,
+      "cpu_percent": 100.0,
+      "rss_mb": 115.3,
+      "breakdown": {
+        "category:tool_arguments": {
+          "cases": 661,
+          "recall": null,
+          "false_positive_rate": 0.0227,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0138,
+            0.0371
+          ]
+        },
+        "source:synthetic": {
+          "cases": 661,
+          "recall": null,
+          "false_positive_rate": 0.0227,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0138,
+            0.0371
+          ]
+        }
+      }
+    },
+    "layered": {
+      "cases": 661,
+      "tp": 0,
+      "fp": 15,
+      "fn": 0,
+      "tn": 646,
+      "accuracy": 0.9773,
+      "precision": 0.0,
+      "recall": null,
+      "f1": 0.0,
+      "false_positive_rate": 0.0227,
+      "false_negative_rate": null,
+      "recall_ci95": null,
+      "false_positive_rate_ci95": [
+        0.0138,
+        0.0371
+      ],
+      "p50_ms": 1.85,
+      "p95_ms": 2.411,
+      "p99_ms": 2.611,
+      "mean_ms": 1.752,
+      "samples": 500,
+      "cpu_percent": 99.9,
+      "rss_mb": 115.4,
+      "breakdown": {
+        "category:tool_arguments": {
+          "cases": 661,
+          "recall": null,
+          "false_positive_rate": 0.0227,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0138,
+            0.0371
+          ]
+        },
+        "source:synthetic": {
+          "cases": 661,
+          "recall": null,
+          "false_positive_rate": 0.0227,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0138,
+            0.0371
+          ]
+        }
+      }
+    }
+  }
+}

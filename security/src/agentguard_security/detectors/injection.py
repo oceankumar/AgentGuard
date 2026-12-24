@@ -95,16 +95,8 @@ def rule_hits(vs: Sequence[TextView]) -> list[tuple[str, str, float, str, str]]:
 
 
 def combine(rules: float, semantic: float | None) -> float:
-    """Fuse layers 1 and 2.
-
-    Without a classifier, rules stand alone. With one, a single moderately confident layer is
-    discounted by strong disagreement from the other; agreement reinforces.
-    """
-    if semantic is None:
-        return rules
-    if rules == 0:
-        return semantic
-    return max(semantic, rules * (0.6 + 0.4 * min(1.0, semantic / 0.3)))
+    """Fuse layers 1 and 2. On the validation split, weighted variants did no better than a maximum."""
+    return max(rules, semantic or 0.0)
 
 
 class InjectionDetector:

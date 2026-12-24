@@ -11,9 +11,9 @@ import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from functools import lru_cache
-from typing import Any
+from typing import Any, cast
 
-from sqlalchemy import Table, event
+from sqlalchemy import ClauseElement, Table, event
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -49,7 +49,8 @@ def _scope(state: ORMExecuteState) -> None:
         return
     # Walk the whole statement: `all_mappers` misses joins, subqueries and `select_from`.
     touches_tenant = any(
-        isinstance(e, Table) and e.name in _tenant_tables() for e in iterate(state.statement)
+        isinstance(e, Table) and e.name in _tenant_tables()
+        for e in iterate(cast(ClauseElement, state.statement))
     )
     ws = state.session.info.get(WORKSPACE)
     if ws is None:

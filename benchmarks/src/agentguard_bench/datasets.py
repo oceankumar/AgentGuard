@@ -28,12 +28,14 @@ import numpy as np
 import pyarrow.parquet as pq
 from agentguard_security.textview import normalise
 
-from agentguard_bench.synthetic import generate
+from agentguard_bench.synthetic import generate, tool_arguments
 
 ROOT = Path(__file__).resolve().parents[2] / "datasets"
 CACHE = ROOT / ".cache"
 MANIFEST = ROOT / "manifest.json"
-VERSION = "injection-eval-1.0.0"
+# 1.1.0 added benign tool arguments to *training* only. The test split is byte-identical to 1.0.0.
+VERSION = "injection-eval-1.1.0"
+TEST_SHA256 = "175e06da82320e115ecd791f668bcf88ec259e4140df1b3c5e8561631210d6e4"
 SEED = 20261224
 MAX_CHARS = 20_000
 Row = dict[str, Any]
@@ -185,6 +187,8 @@ def _load() -> list[Row]:
     for split, per in (("train", 40), ("validation", 25), ("test", 40)):
         for r in generate(split, per):
             add(r["text"], r["label"], "synthetic", r["category"], split, r["family"])
+    for r in tool_arguments("train", 60):
+        add(r["text"], 0, "synthetic", r["category"], dev(r["family"]), r["family"])
     return out
 
 
@@ -261,6 +265,8 @@ def build() -> dict[str, list[Row]]:
     manifest["test_sha256"] = hashlib.sha256(
         "\n".join(f"{r['label']}|{r['text']}" for r in splits["test"]).encode()
     ).hexdigest()
+    if manifest["test_sha256"] != TEST_SHA256:
+        raise RuntimeError("the held-out test split changed; results would not be comparable")
     MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n")
     cached.write_text(json.dumps(splits))
     return splits

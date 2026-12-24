@@ -1,0 +1,14 @@
+{
+  "name": "@agentguard/shared-types",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TypeScript types generated from the gateway's OpenAPI document",
+  "license": "Apache-2.0",
+  "types": "src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "generate": "openapi-typescript openapi.json -o src/schema.ts --alphabetize",
+    "typecheck": "tsc --noEmit --strict --skipLibCheck src/index.ts"
+  },
+  "devDependencies": { "openapi-typescript": "^7.10.0", "typescript": "^5.9.0" }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@agentguard/example-typescript",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "start": "tsx agent.ts", "typecheck": "tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --types node --skipLibCheck agent.ts" },
+  "dependencies": { "@agentguard/sdk": "1.0.0" },
+  "devDependencies": { "@types/node": "^24.0.0", "tsx": "^4.20.0", "typescript": "^5.9.0" }
+}

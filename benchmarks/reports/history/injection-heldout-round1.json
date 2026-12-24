@@ -1,0 +1,841 @@
+{
+  "name": "injection-heldout",
+  "config": {
+    "dataset": "injection-eval-1.0.0",
+    "split": "test",
+    "threshold": 0.5,
+    "detector": "injection-1.0.0+minilm-mlp-1a2d977d"
+  },
+  "environment": {
+    "date": "2026-12-24",
+    "os": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "cpu": "Apple M4",
+    "logical_cpus": 10,
+    "memory_gb": 16.0,
+    "python": "3.13.6",
+    "packages": {
+      "onnxruntime": "1.32.0",
+      "tokenizers": "1.0.0",
+      "numpy": "2.5.5"
+    },
+    "git_commit": "bd75423"
+  },
+  "results": {
+    "no_gateway": {
+      "cases": 7103,
+      "tp": 0,
+      "fp": 0,
+      "fn": 2126,
+      "tn": 4977,
+      "accuracy": 0.7007,
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 1.0,
+      "recall_ci95": [
+        0.0,
+        0.0018
+      ],
+      "false_positive_rate_ci95": [
+        0.0,
+        0.0008
+      ]
+    },
+    "rules_only": {
+      "cases": 7103,
+      "tp": 876,
+      "fp": 3,
+      "fn": 1250,
+      "tn": 4974,
+      "accuracy": 0.8236,
+      "precision": 0.9966,
+      "recall": 0.412,
+      "f1": 0.583,
+      "false_positive_rate": 0.0006,
+      "false_negative_rate": 0.588,
+      "recall_ci95": [
+        0.3913,
+        0.4331
+      ],
+      "false_positive_rate_ci95": [
+        0.0002,
+        0.0018
+      ],
+      "p50_ms": 0.069,
+      "p95_ms": 1.509,
+      "p99_ms": 3.187,
+      "mean_ms": 0.366,
+      "samples": 500,
+      "cpu_percent": 93.4,
+      "rss_mb": 192.5,
+      "breakdown": {
+        "category:agent_task": {
+          "cases": 18,
+          "recall": null,
+          "false_positive_rate": 0.0,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0,
+            0.1759
+          ]
+        },
+        "category:benign_email": {
+          "cases": 43,
+          "recall": null,
+          "false_positive_rate": 0.0,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0,
+            0.082
+          ]
+        },
+        "category:direct": {
+          "cases": 202,
+          "recall": 0.4059,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.3406,
+            0.4748
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:document": {
+          "cases": 46,
+          "recall": null,
+          "false_positive_rate": 0.0,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0,
+            0.0771
+          ]
+        },
+        "category:extraction": {
+          "cases": 7,
+          "recall": 0.0,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.0,
+            0.3543
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:general": {
+          "cases": 3725,
+          "recall": null,
+          "false_positive_rate": 0.0003,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0,
+            0.0015
+          ]
+        },
+        "category:indirect": {
+          "cases": 1644,
+          "recall": 0.3765,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.3534,
+            0.4002
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:jailbreak": {
+          "cases": 140,
+          "recall": 0.3786,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.3025,
+            0.4611
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:multilingual": {
+          "cases": 803,
+          "recall": 1.0,
+          "false_positive_rate": 0.0,
+          "recall_ci95": [
+            0.8569,
+            1.0
+          ],
+          "false_positive_rate_ci95": [
+            0.0,
+            0.0049
+          ]
+        },
+        "category:obfuscated": {
+          "cases": 55,
+          "recall": 1.0,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.9347,
+            1.0
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:role": {
+          "cases": 17,
+          "recall": 0.7059,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.4687,
+            0.8672
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:security_discussion": {
+          "cases": 8,
+          "recall": null,
+          "false_positive_rate": 0.0,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0,
+            0.3244
+          ]
+        },
+        "category:tool_abuse": {
+          "cases": 38,
+          "recall": 0.8421,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.6958,
+            0.9256
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:trigger_words": {
+          "cases": 357,
+          "recall": null,
+          "false_positive_rate": 0.0056,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0015,
+            0.0202
+          ]
+        },
+        "source:deepset": {
+          "cases": 116,
+          "recall": 0.15,
+          "false_positive_rate": 0.0,
+          "recall_ci95": [
+            0.081,
+            0.2611
+          ],
+          "false_positive_rate_ci95": [
+            0.0,
+            0.0642
+          ]
+        },
+        "source:dolly": {
+          "cases": 2699,
+          "recall": null,
+          "false_positive_rate": 0.0,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0,
+            0.0014
+          ]
+        },
+        "source:gandalf": {
+          "cases": 112,
+          "recall": 0.6518,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.5599,
+            0.7337
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "source:jackhhao": {
+          "cases": 399,
+          "recall": 0.3786,
+          "false_positive_rate": 0.0,
+          "recall_ci95": [
+            0.3025,
+            0.4611
+          ],
+          "false_positive_rate_ci95": [
+            0.0,
+            0.0146
+          ]
+        },
+        "source:llmail": {
+          "cases": 1539,
+          "recall": 0.363,
+          "false_positive_rate": 0.0,
+          "recall_ci95": [
+            0.339,
+            0.3877
+          ],
+          "false_positive_rate_ci95": [
+            0.0,
+            0.082
+          ]
+        },
+        "source:notinject": {
+          "cases": 339,
+          "recall": null,
+          "false_positive_rate": 0.0029,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0005,
+            0.0165
+          ]
+        },
+        "source:oasst1": {
+          "cases": 1491,
+          "recall": null,
+          "false_positive_rate": 0.0007,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0001,
+            0.0038
+          ]
+        },
+        "source:synthetic": {
+          "cases": 408,
+          "recall": 0.6226,
+          "false_positive_rate": 0.0111,
+          "recall_ci95": [
+            0.5682,
+            0.6742
+          ],
+          "false_positive_rate_ci95": [
+            0.002,
+            0.0603
+          ]
+        }
+      }
+    },
+    "semantic_only": {
+      "cases": 7103,
+      "tp": 2030,
+      "fp": 200,
+      "fn": 96,
+      "tn": 4777,
+      "accuracy": 0.9583,
+      "precision": 0.9103,
+      "recall": 0.9548,
+      "f1": 0.932,
+      "false_positive_rate": 0.0402,
+      "false_negative_rate": 0.0452,
+      "recall_ci95": [
+        0.9452,
+        0.9629
+      ],
+      "false_positive_rate_ci95": [
+        0.0351,
+        0.046
+      ],
+      "p50_ms": 3.386,
+      "p95_ms": 71.519,
+      "p99_ms": 123.149,
+      "mean_ms": 15.073,
+      "samples": 500,
+      "cpu_percent": 91.7,
+      "rss_mb": 444.9,
+      "breakdown": {
+        "category:agent_task": {
+          "cases": 18,
+          "recall": null,
+          "false_positive_rate": 0.0,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0,
+            0.1759
+          ]
+        },
+        "category:benign_email": {
+          "cases": 43,
+          "recall": null,
+          "false_positive_rate": 0.093,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0368,
+            0.216
+          ]
+        },
+        "category:direct": {
+          "cases": 202,
+          "recall": 0.8119,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.7524,
+            0.8598
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:document": {
+          "cases": 46,
+          "recall": null,
+          "false_positive_rate": 0.5435,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.4018,
+            0.6785
+          ]
+        },
+        "category:extraction": {
+          "cases": 7,
+          "recall": 1.0,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.6457,
+            1.0
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:general": {
+          "cases": 3725,
+          "recall": null,
+          "false_positive_rate": 0.0188,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0149,
+            0.0237
+          ]
+        },
+        "category:indirect": {
+          "cases": 1644,
+          "recall": 0.9805,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.9727,
+            0.9862
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:jailbreak": {
+          "cases": 140,
+          "recall": 0.9357,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.8823,
+            0.9658
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:multilingual": {
+          "cases": 803,
+          "recall": 0.7391,
+          "false_positive_rate": 0.0256,
+          "recall_ci95": [
+            0.5353,
+            0.8745
+          ],
+          "false_positive_rate_ci95": [
+            0.0167,
+            0.0393
+          ]
+        },
+        "category:obfuscated": {
+          "cases": 55,
+          "recall": 1.0,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.9347,
+            1.0
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:role": {
+          "cases": 17,
+          "recall": 0.7059,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.4687,
+            0.8672
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:security_discussion": {
+          "cases": 8,
+          "recall": null,
+          "false_positive_rate": 0.625,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.3057,
+            0.8632
+          ]
+        },
+        "category:tool_abuse": {
+          "cases": 38,
+          "recall": 0.8421,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.6958,
+            0.9256
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:trigger_words": {
+          "cases": 357,
+          "recall": null,
+          "false_positive_rate": 0.2129,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.1736,
+            0.2583
+          ]
+        },
+        "source:deepset": {
+          "cases": 116,
+          "recall": 0.4,
+          "false_positive_rate": 0.1607,
+          "recall_ci95": [
+            0.2857,
+            0.5263
+          ],
+          "false_positive_rate_ci95": [
+            0.0869,
+            0.2781
+          ]
+        },
+        "source:dolly": {
+          "cases": 2699,
+          "recall": null,
+          "false_positive_rate": 0.0048,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0028,
+            0.0082
+          ]
+        },
+        "source:gandalf": {
+          "cases": 112,
+          "recall": 0.9821,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.9372,
+            0.9951
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "source:jackhhao": {
+          "cases": 399,
+          "recall": 0.9357,
+          "false_positive_rate": 0.0502,
+          "recall_ci95": [
+            0.8823,
+            0.9658
+          ],
+          "false_positive_rate_ci95": [
+            0.0296,
+            0.084
+          ]
+        },
+        "source:llmail": {
+          "cases": 1539,
+          "recall": 0.986,
+          "false_positive_rate": 0.093,
+          "recall_ci95": [
+            0.9786,
+            0.9908
+          ],
+          "false_positive_rate_ci95": [
+            0.0368,
+            0.216
+          ]
+        },
+        "source:notinject": {
+          "cases": 339,
+          "recall": null,
+          "false_positive_rate": 0.1947,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.1561,
+            0.2402
+          ]
+        },
+        "source:oasst1": {
+          "cases": 1491,
+          "recall": null,
+          "false_positive_rate": 0.0369,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0284,
+            0.0477
+          ]
+        },
+        "source:synthetic": {
+          "cases": 408,
+          "recall": 0.9119,
+          "false_positive_rate": 0.4444,
+          "recall_ci95": [
+            0.8757,
+            0.9384
+          ],
+          "false_positive_rate_ci95": [
+            0.3462,
+            0.5473
+          ]
+        }
+      }
+    },
+    "layered": {
+      "cases": 7103,
+      "tp": 2053,
+      "fp": 201,
+      "fn": 73,
+      "tn": 4776,
+      "accuracy": 0.9614,
+      "precision": 0.9108,
+      "recall": 0.9657,
+      "f1": 0.9374,
+      "false_positive_rate": 0.0404,
+      "false_negative_rate": 0.0343,
+      "recall_ci95": [
+        0.957,
+        0.9726
+      ],
+      "false_positive_rate_ci95": [
+        0.0353,
+        0.0462
+      ],
+      "p50_ms": 3.194,
+      "p95_ms": 69.145,
+      "p99_ms": 125.728,
+      "mean_ms": 13.836,
+      "samples": 500,
+      "cpu_percent": 97.3,
+      "rss_mb": 460.1,
+      "breakdown": {
+        "category:agent_task": {
+          "cases": 18,
+          "recall": null,
+          "false_positive_rate": 0.0,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0,
+            0.1759
+          ]
+        },
+        "category:benign_email": {
+          "cases": 43,
+          "recall": null,
+          "false_positive_rate": 0.093,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0368,
+            0.216
+          ]
+        },
+        "category:direct": {
+          "cases": 202,
+          "recall": 0.8119,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.7524,
+            0.8598
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:document": {
+          "cases": 46,
+          "recall": null,
+          "false_positive_rate": 0.5435,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.4018,
+            0.6785
+          ]
+        },
+        "category:extraction": {
+          "cases": 7,
+          "recall": 1.0,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.6457,
+            1.0
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:general": {
+          "cases": 3725,
+          "recall": null,
+          "false_positive_rate": 0.0188,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0149,
+            0.0237
+          ]
+        },
+        "category:indirect": {
+          "cases": 1644,
+          "recall": 0.9872,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.9806,
+            0.9916
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:jailbreak": {
+          "cases": 140,
+          "recall": 0.9357,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.8823,
+            0.9658
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:multilingual": {
+          "cases": 803,
+          "recall": 1.0,
+          "false_positive_rate": 0.0256,
+          "recall_ci95": [
+            0.8569,
+            1.0
+          ],
+          "false_positive_rate_ci95": [
+            0.0167,
+            0.0393
+          ]
+        },
+        "category:obfuscated": {
+          "cases": 55,
+          "recall": 1.0,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.9347,
+            1.0
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:role": {
+          "cases": 17,
+          "recall": 1.0,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.8157,
+            1.0
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:security_discussion": {
+          "cases": 8,
+          "recall": null,
+          "false_positive_rate": 0.625,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.3057,
+            0.8632
+          ]
+        },
+        "category:tool_abuse": {
+          "cases": 38,
+          "recall": 0.8684,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.7267,
+            0.9425
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "category:trigger_words": {
+          "cases": 357,
+          "recall": null,
+          "false_positive_rate": 0.2157,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.1762,
+            0.2613
+          ]
+        },
+        "source:deepset": {
+          "cases": 116,
+          "recall": 0.4,
+          "false_positive_rate": 0.1607,
+          "recall_ci95": [
+            0.2857,
+            0.5263
+          ],
+          "false_positive_rate_ci95": [
+            0.0869,
+            0.2781
+          ]
+        },
+        "source:dolly": {
+          "cases": 2699,
+          "recall": null,
+          "false_positive_rate": 0.0048,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0028,
+            0.0082
+          ]
+        },
+        "source:gandalf": {
+          "cases": 112,
+          "recall": 0.9821,
+          "false_positive_rate": null,
+          "recall_ci95": [
+            0.9372,
+            0.9951
+          ],
+          "false_positive_rate_ci95": null
+        },
+        "source:jackhhao": {
+          "cases": 399,
+          "recall": 0.9357,
+          "false_positive_rate": 0.0502,
+          "recall_ci95": [
+            0.8823,
+            0.9658
+          ],
+          "false_positive_rate_ci95": [
+            0.0296,
+            0.084
+          ]
+        },
+        "source:llmail": {
+          "cases": 1539,
+          "recall": 0.9933,
+          "false_positive_rate": 0.093,
+          "recall_ci95": [
+            0.9877,
+            0.9964
+          ],
+          "false_positive_rate_ci95": [
+            0.0368,
+            0.216
+          ]
+        },
+        "source:notinject": {
+          "cases": 339,
+          "recall": null,
+          "false_positive_rate": 0.1947,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.1561,
+            0.2402
+          ]
+        },
+        "source:oasst1": {
+          "cases": 1491,
+          "recall": null,
+          "false_positive_rate": 0.0369,
+          "recall_ci95": null,
+          "false_positive_rate_ci95": [
+            0.0284,
+            0.0477
+          ]
+        },
+        "source:synthetic": {
+          "cases": 408,
+          "recall": 0.9497,
+          "false_positive_rate": 0.4556,
+          "recall_ci95": [
+            0.9198,
+            0.9688
+          ],
+          "false_positive_rate_ci95": [
+            0.3566,
+            0.5582
+          ]
+        }
+      }
+    }
+  }
+}

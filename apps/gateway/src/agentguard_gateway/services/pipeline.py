@@ -227,6 +227,9 @@ class Pipeline:
                 "level": risk.level.value,
                 "decision": verdict.decision.value,
                 "risk_version": risk.version,
+                "status": {Decision.BLOCK: "blocked", Decision.REQUIRE_APPROVAL: "flagged"}.get(
+                    verdict.decision, "ok"
+                ),
             }
         return await self._commit(req, r, mode, verdict, risk, detector_version, fingerprint, idempotency_key)
 

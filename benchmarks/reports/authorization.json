@@ -1,0 +1,33 @@
+{
+  "name": "authorization",
+  "config": {
+    "dataset": "generated policies, seed 11",
+    "engine": "policy-1.0.0"
+  },
+  "environment": {
+    "date": "2026-12-24",
+    "os": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "cpu": "Apple M4",
+    "logical_cpus": 10,
+    "memory_gb": 16.0,
+    "python": "3.13.6",
+    "packages": {
+      "onnxruntime": "1.32.0",
+      "tokenizers": "1.0.0",
+      "numpy": "2.5.5"
+    },
+    "git_commit": "bd75423"
+  },
+  "results": {
+    "policy_engine": {
+      "cases": 5000,
+      "matched": 5000,
+      "accuracy": 1.0,
+      "p50_ms": 14.69,
+      "p95_ms": 49.758,
+      "p99_ms": 65.255,
+      "mean_ms": 18.99,
+      "samples": 5000
+    }
+  }
+}

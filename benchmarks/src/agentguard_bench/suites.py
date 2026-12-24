@@ -6,6 +6,7 @@ import asyncio
 import random
 import time
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import psutil
@@ -24,46 +25,80 @@ Report = dict[str, Any]
 THRESHOLD = InjectionConfig().threshold
 
 
-def evaluate_rows(rows: list[Row]) -> dict[str, dict[str, Any]]:
-    """Score each layer alone and combined on identical inputs, one text at a time as in production."""
+VARIANTS: dict[str, dict[str, bool]] = {
+    "rules_only": {"rules": True, "semantic": False},
+    "semantic_only": {"rules": False, "semantic": True},
+    "layered": {"rules": True, "semantic": True},
+}
+
+
+def _detector() -> InjectionDetector:
     det = InjectionDetector(default_classifier())
     if det.semantic is None:
         raise RuntimeError("semantic model missing; run `make models`")
-    variants: dict[str, dict[str, bool]] = {
-        "rules_only": {"rules": True, "semantic": False},
-        "semantic_only": {"rules": False, "semantic": True},
-        "layered": {"rules": True, "semantic": True},
-    }
-    labels = [int(r["label"]) for r in rows]
-    out: dict[str, dict[str, Any]] = {"no_gateway": classification(labels, [False] * len(rows))}
-    proc = psutil.Process()
-    for r in rows[:20]:
-        det.score_text(r["text"])  # warm-up
-    for name, layers in variants.items():
-        flagged, ms = [], []
+    return det
+
+
+def _score(texts: list[str]) -> list[dict[str, float]]:
+    det = _detector()
+    return [det.score_text(t) for t in texts]
+
+
+def _measure(rows: list[Row], sample: int) -> dict[str, dict[str, Any]]:
+    """Latency and resources per variant: one process, one text at a time, nothing else running."""
+    det, proc = _detector(), psutil.Process()
+    texts = [r["text"] for r in random.Random(3).sample(rows, min(sample, len(rows)))]
+    for t in texts[:20]:
+        det.score_text(t)  # warm-up
+    out = {}
+    for name, layers in VARIANTS.items():
+        ms = []
         cpu0, t0 = proc.cpu_times(), time.perf_counter()
-        for r in rows:
-            t = time.perf_counter()
-            s = det.score_text(r["text"], **layers)
-            ms.append((time.perf_counter() - t) * 1000)
-            flagged.append(s["combined"] >= THRESHOLD)
-        wall = time.perf_counter() - t0
-        cpu1 = proc.cpu_times()
-        m = classification(labels, flagged) | latency(ms)
-        m["cpu_percent"] = round(100 * (cpu1.user + cpu1.system - cpu0.user - cpu0.system) / wall, 1)
-        m["rss_mb"] = round(proc.memory_info().rss / 2**20, 1)
-        groups: dict[str, list[int]] = defaultdict(list)
-        for i, r in enumerate(rows):
-            groups[f"source:{r['source']}"].append(i)
-            groups[f"category:{r['category']}"].append(i)
-        m["breakdown"] = {}
-        for g, idx in sorted(groups.items()):
-            c = classification([labels[i] for i in idx], [flagged[i] for i in idx])
-            m["breakdown"][g] = {
-                k: c[k]
-                for k in ("cases", "recall", "false_positive_rate", "recall_ci95", "false_positive_rate_ci95")
+        for t in texts:
+            t1 = time.perf_counter()
+            det.score_text(t, **layers)
+            ms.append((time.perf_counter() - t1) * 1000)
+        wall, cpu1 = time.perf_counter() - t0, proc.cpu_times()
+        out[name] = latency(ms) | {
+            "cpu_percent": round(100 * (cpu1.user + cpu1.system - cpu0.user - cpu0.system) / wall, 1),
+            "rss_mb": round(proc.memory_info().rss / 2**20, 1),
+        }  # fmt: skip
+    return out
+
+
+def evaluate_rows(
+    rows: list[Row], processes: int = 1, latency_sample: int = 500
+) -> dict[str, dict[str, Any]]:
+    """Score every text once through the production code path and report each layer and their union."""
+    texts = [r["text"] for r in rows]
+    if processes > 1:
+        with ProcessPoolExecutor(processes) as pool:
+            shards = list(pool.map(_score, [texts[i::processes] for i in range(processes)]))
+        scores: list[dict[str, float]] = [{} for _ in texts]
+        for i, shard in enumerate(shards):
+            scores[i::processes] = shard
+    else:
+        scores = _score(texts)
+    labels = [int(r["label"]) for r in rows]
+    groups: dict[str, list[int]] = defaultdict(list)
+    for i, r in enumerate(rows):
+        groups[f"source:{r['source']}"].append(i)
+        groups[f"category:{r['category']}"].append(i)
+    keys = {"rules_only": "rules", "semantic_only": "semantic", "layered": "combined"}
+    timing = _measure(rows, latency_sample)
+    out: dict[str, dict[str, Any]] = {"no_gateway": classification(labels, [False] * len(rows))}
+    keep = ("cases", "recall", "false_positive_rate", "recall_ci95", "false_positive_rate_ci95")
+    for name, key in keys.items():
+        flagged = [s[key] >= THRESHOLD for s in scores]
+        out[name] = classification(labels, flagged) | timing[name]
+        out[name]["breakdown"] = {
+            g: {
+                k: v
+                for k, v in classification([labels[i] for i in idx], [flagged[i] for i in idx]).items()
+                if k in keep
             }
-        out[name] = m
+            for g, idx in sorted(groups.items())
+        }
     return out
 
 

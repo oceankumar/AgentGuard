@@ -28,10 +28,18 @@ class Handling(StrEnum):
     BLOCK = "block"
 
 
-def _luhn(s: str) -> bool:
-    digits = [int(c) for c in s if c.isdigit()]
-    if not 13 <= len(digits) <= 19 or len(set(digits)) == 1:
+# Issuer prefixes and lengths. Luhn alone accepts one in ten arbitrary digit runs.
+_CARD = re.compile(
+    r"4(?:\d{12}|\d{15}|\d{18})|5[1-5]\d{14}|2(?:2[2-9]|[3-6]\d|7[01])\d{13}|3[47]\d{13}"
+    r"|3(?:0[0-5]|[68]\d)\d{11}|35\d{14}|6(?:011|5\d\d|4[4-9]\d)\d{12}|62\d{14,17}"
+)
+
+
+def _card(s: str) -> bool:
+    raw = re.sub(r"\D", "", s)
+    if not _CARD.fullmatch(raw):
         return False
+    digits = [int(c) for c in raw]
     total = 0
     for i, d in enumerate(reversed(digits)):
         if i % 2:
@@ -149,8 +157,8 @@ PATTERNS: tuple[Pattern, ...] = (
     _p("email", "email_address",
        r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.){1,5}[A-Za-z]{2,24}(?![A-Za-z0-9-])",
        Severity.LOW, 0.95),
-    _p("payment_card", "payment_card", r"(?<![\d.-])\d(?:[ -]?\d){12,18}(?![\d-]|\.\d)", Severity.HIGH, 0.93, _luhn),
     _p("iban", "iban", r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\b", Severity.HIGH, 0.93, _iban),
+    _p("payment_card", "payment_card", r"(?<![\w.-])\d(?:[ -]?\d){12,18}(?![\d-]|\.\d)", Severity.HIGH, 0.93, _card),
     _p("government_id", "us_ssn", r"(?<![\d-])\d{3}-\d{2}-\d{4}(?![\d-])", Severity.HIGH, 0.85, _ssn),
     _p("government_id", "in_aadhaar", r"(?<![\d-])[2-9]\d{3} \d{4} \d{4}(?![\d-]| \d)", Severity.HIGH, 0.85, _verhoeff),
     _p("phone", "phone_number",

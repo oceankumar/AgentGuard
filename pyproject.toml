@@ -23,6 +23,7 @@ dev = [
   "pytest-xdist>=3.8",
   "ruff>=0.14",
   "types-jsonschema",
+  "types-psutil",
   "types-pyyaml",
 ]
 examples = ["langgraph>=1.0"]
@@ -45,7 +46,7 @@ agentguard-bench = { workspace = true }
 [tool.ruff]
 line-length = 110
 target-version = "py312"
-extend-exclude = ["node_modules", ".tools"]
+extend-exclude = ["venv", "node_modules", ".tools"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "S", "ASYNC", "RUF", "SIM", "PT", "T20"]
@@ -54,7 +55,7 @@ ignore = ["E501", "RUF001", "RUF002", "RUF003", "B008", "S101", "SIM117"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "T20"]
 "scripts/**" = ["T20", "S"]
-"examples/**" = ["T20", "S"]
+"examples/**" = ["T20", "S", "E402"]
 "benchmarks/**" = ["T20", "S311", "S603", "S607"]
 
 [tool.mypy]

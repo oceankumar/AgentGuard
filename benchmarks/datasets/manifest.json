@@ -62,12 +62,12 @@
     }
   },
   "composition": {
-    "loaded": 29095,
+    "loaded": 29998,
     "exact_duplicates_removed": 283,
     "near_duplicates_removed_from_train_and_validation": 5729,
     "splits": {
       "train": {
-        "total": 13909,
+        "total": 14812,
         "attack": 3020,
         "by_source": {
           "deepset:attack": 159,
@@ -80,7 +80,7 @@
           "llmail:benign": 63,
           "oasst1:benign": 5119,
           "synthetic:attack": 89,
-          "synthetic:benign": 58
+          "synthetic:benign": 961
         }
       },
       "validation": {

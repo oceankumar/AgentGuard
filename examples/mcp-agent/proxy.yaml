@@ -1,0 +1,8 @@
+# Run: AGENTGUARD_API_KEY=... agentguard-mcp-proxy proxy.yaml
+endpoint: http://localhost:8000
+agent_id: demo-agent
+upstreams:
+  - name: demo
+    command: ${AGENTGUARD_EXAMPLE_PYTHON}
+    args: [server.py]
+    tools: [search, send_message] # drop_everything is not listed, so clients never see it

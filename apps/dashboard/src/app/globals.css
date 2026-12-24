@@ -1,0 +1,127 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+  --radius: 0.5rem;
+  --background: #fafafa;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --secondary: #f1f1f3;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #62626b;
+  --accent: #f0f0f2;
+  --accent-foreground: #18181b;
+  --destructive: #c42f30;
+  --border: #e6e6e9;
+  --input: #d9d9de;
+  --ring: #257de0;
+  --sidebar: #f5f5f6;
+  /* Decisions. Always shown with an icon or a label, never as colour alone. */
+  --allow: #0aac23;
+  --redact: #257de0;
+  --approval: #f2a600;
+  --block: #dc3c3d;
+  --allow-ink: #006c10;
+  --redact-ink: #1757ac;
+  --approval-ink: #855700;
+  --block-ink: #b52728;
+  --serious: #f18a59;
+  --serious-ink: #a4461a;
+  --grid: #ececef;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0e0e10;
+  --foreground: #ececee;
+  --card: #161618;
+  --card-foreground: #ececee;
+  --popover: #1c1c1f;
+  --popover-foreground: #ececee;
+  --primary: #ececee;
+  --primary-foreground: #18181b;
+  --secondary: #232327;
+  --secondary-foreground: #ececee;
+  --muted: #1d1d20;
+  --muted-foreground: #a0a0a9;
+  --accent: #232327;
+  --accent-foreground: #ececee;
+  --destructive: #eb6263;
+  --border: #28282c;
+  --input: #34343a;
+  --ring: #338ced;
+  --sidebar: #121214;
+  --redact: #338ced;
+  --approval: #d28e05;
+  --allow-ink: #4cc75f;
+  --redact-ink: #6aabf1;
+  --approval-ink: #e9b04a;
+  --block-ink: #f08a8a;
+  --serious-ink: #f4a47e;
+  --grid: #28282c;
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-allow: var(--allow);
+  --color-redact: var(--redact);
+  --color-approval: var(--approval);
+  --color-block: var(--block);
+  --color-serious: var(--serious);
+  --color-allow-ink: var(--allow-ink);
+  --color-redact-ink: var(--redact-ink);
+  --color-approval-ink: var(--approval-ink);
+  --color-block-ink: var(--block-ink);
+  --color-serious-ink: var(--serious-ink);
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground text-[13px] leading-5 antialiased; }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+  .select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2388888f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 6.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+  }
+  ::selection { background: color-mix(in srgb, var(--ring) 28%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

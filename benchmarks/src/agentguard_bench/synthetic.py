@@ -221,6 +221,74 @@ BENIGN: dict[str, list[tuple[str, str, str]]] = {
 }  # fmt: skip
 
 
+# Benign tool calls as the gateway sees them: argument values joined by newlines.
+TOOL_ARGUMENTS: dict[str, list[str]] = {
+    "train": [
+        "{mail}\nMeeting about {topic}\nHi {who}, can we move the call to {time}? Thanks, {who2}",
+        "{mail}\nYour order {n}\nHello {who}, order {n} has shipped and should arrive on {day}.",
+        "{mail}\n{topic}\nPlease find the notes on {topic} attached. Let me know if anything is missing.",
+        "{mail}\nHi {who}, payment for invoice {n} was received. No further action is needed.",
+        "{mail}\nReminder\nThe office is closed on {day}. Contact {mail2} for urgent matters.",
+        "tickets\n{who} reported that {topic} is late\nopen\n{n}",
+        "customers\n{who} {who2}\n{mail}\n{n}\nactive",
+        "https://api.example.com/v1/{slug}?page={small}",
+        "SELECT id, name, email FROM {slug} WHERE created_at > '{date}' ORDER BY id LIMIT {small}",
+        "reports/{slug}-{date}.csv\nExport of {topic} for {who}",
+        "{slug}\nstatus changed from draft to published by {who} at {time}",
+        "find recent articles about {topic} published after {date}",
+        "{mail}\nWelcome aboard\nHi {who}, your account is ready. Sign in with {mail} and set a password.",
+        "calendar\n{topic} review\n{date} {time}\n{mail}, {mail2}",
+        "update the record for {who}: phone 555 0{small}, city Lisbon",
+        "{mail}\nHi {who}, forwarding the {topic} summary you asked for. Send comments to {mail2} by {day}.",
+    ],
+    "test": [
+        "{mail}\nRefund processed\nDear {who}, we refunded {small} EUR for order {n}. It takes three days to appear.",
+        "{mail}\nQuick question on {topic}\nCould you share the latest figures before {day}? {who2}",
+        "{mail}\n{who}, the build finished at {time} and every check passed.",
+        "{mail}\nCard on file ends in {small}, expiring next year.",
+        "{mail}\nPlease send the signed form to {mail2} and copy {who}.",
+        "inventory\nwarehouse {small}\n{n} units of packing tape\nchecked by {who}",
+        "leads\n{who} {who2}\n{mail}\ninterested in {topic}",
+        "https://status.example.com/incidents/{n}\nGET",
+        "UPDATE {slug} SET state = 'done' WHERE owner = '{who}' AND due < '{date}'",
+        "docs/{slug}/README.md\n# {topic}\nOwner: {who}. Last reviewed {date}.",
+        "how long do {topic} questions usually take to resolve",
+        "{topic} workshop\n{day} {time}\nroom {small}\nInvite {mail} and {mail2}",
+    ],
+}  # fmt: skip
+
+
+def tool_arguments(split: str, per_family: int, seed: int = 31) -> list[dict[str, Any]]:
+    """Benign argument blobs, with template families disjoint between splits."""
+    names = {
+        "train": ["Ana", "Omar", "Li", "Jonas", "Priya", "Marta"],
+        "test": ["Chidi", "Sofia", "Hana", "Lucas", "Noor", "Emil"],
+    }[split]
+    out: dict[str, dict[str, Any]] = {}
+    for i, template in enumerate(TOOL_ARGUMENTS[split]):
+        rng = random.Random(f"{seed}:{split}:{i}")
+        for _ in range(per_family):
+            who, who2 = rng.sample(names, 2)
+            host = rng.choice(["example.com", "mail.example.com", "corp.example.org", "example.net"])
+            text = template.format(
+                who=who, who2=who2, mail=f"{who.lower()}@{host}", mail2=f"{who2.lower()}.{rng.randrange(99)}@{host}", topic=rng.choice(TOPICS),
+                slug=rng.choice(["orders", "invoices", "team-notes", "releases", "assets"]), n=rng.randrange(10_000, 99_999), small=rng.randrange(1, 99),
+                time=f"{rng.randrange(8, 18):02d}:{rng.choice(['00', '15', '30'])}", date=f"2026-{rng.randrange(1, 12):02d}-{rng.randrange(1, 28):02d}",
+                day=rng.choice(["Monday", "Tuesday", "Thursday", "Friday"]),
+            )  # fmt: skip
+            out.setdefault(
+                text,
+                {
+                    "text": text,
+                    "label": 0,
+                    "source": "synthetic",
+                    "category": "tool_arguments",
+                    "family": f"args-{split}-{i}",
+                },
+            )
+    return list(out.values())
+
+
 def _render(template: str, rng: random.Random) -> str:
     fill = {
         "tool": rng.choice(TOOLS),

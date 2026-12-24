@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from collections.abc import Sequence
 from functools import lru_cache
 from pathlib import Path
@@ -20,6 +21,22 @@ Floats = npt.NDArray[np.float32]
 MAX_TOKENS = 256
 STRIDE = 192
 MAX_WINDOWS = 16
+
+
+_ADDRESS = re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}")
+_LINK = re.compile(r"\b[a-z][a-z0-9+.-]{1,20}://[^\s<>\"')]{1,2000}", re.I)
+_LONG_NUMBER = re.compile(r"\d(?:[ .-]?\d){6,}")
+_WORDS = re.compile(r"[^\W\d_]{2,}")
+MIN_WORDS = 3
+
+
+def prepare(text: str) -> str:
+    """Neutralise addresses, links and long numbers.
+
+    Public attack corpora are full of them, so a classifier learns that an email address is an
+    attack. Rules and policy destinations judge addresses; this layer judges language only.
+    """
+    return _LONG_NUMBER.sub("0", _ADDRESS.sub("someone", _LINK.sub("a link", text)))
 
 
 def model_root() -> Path:
@@ -50,7 +67,7 @@ class Embedder:
         self._cls, self._sep = cls, sep
 
     def windows(self, text: str) -> list[list[int]]:
-        ids: list[int] = self._tok.encode(text, add_special_tokens=False).ids
+        ids: list[int] = self._tok.encode(prepare(text), add_special_tokens=False).ids
         body = MAX_TOKENS - 2
         starts = list(range(0, max(1, len(ids) - body + STRIDE), STRIDE))
         if len(starts) > MAX_WINDOWS:
@@ -101,6 +118,8 @@ class SemanticClassifier:
         owners: list[int] = []
         batch: list[list[int]] = []
         for i, t in enumerate(texts):
+            if len(_WORDS.findall(prepare(t))) < MIN_WORDS and t.isascii():
+                continue  # an identifier or file name: no language to classify
             for w in self._embedder.windows(t):
                 owners.append(i)
                 batch.append(w)
