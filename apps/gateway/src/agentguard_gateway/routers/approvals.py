@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 
-from agentguard_gateway.auth import APPROVALS, EXECUTE, Db, Principal, Reader, State, require
+from agentguard_gateway.auth import APPROVALS, EXECUTE, AgentReader, Db, Principal, State, require
 from agentguard_gateway.errors import conflict, forbidden, not_found
 from agentguard_gateway.models import Approval, GatewayRequest, SecurityFinding
 from agentguard_gateway.pagination import Cursor, Limit, Page, paginate
@@ -77,7 +77,7 @@ async def _out(db: Db, rows: list[Approval]) -> list[ApprovalOut]:
 
 @router.get("")
 async def list_approvals(
-    p: Reader, db: Db, status: Status | None = None, limit: Limit = 50, cursor: Cursor = None
+    p: AgentReader, db: Db, status: Status | None = None, limit: Limit = 50, cursor: Cursor = None
 ) -> Page[ApprovalOut]:
     stmt = select(Approval)
     now = datetime.now(UTC)
@@ -104,7 +104,7 @@ async def _get(db: Db, p: Principal, approval_id: uuid.UUID) -> Approval:
 
 
 @router.get("/{approval_id}")
-async def get_approval(approval_id: uuid.UUID, p: Reader, db: Db) -> ApprovalOut:
+async def get_approval(approval_id: uuid.UUID, p: AgentReader, db: Db) -> ApprovalOut:
     return (await _out(db, [await _get(db, p, approval_id)]))[0]
 
 

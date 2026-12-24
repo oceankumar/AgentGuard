@@ -172,7 +172,7 @@ function PolicyEditor({ policy }: { policy: Policy }) {
             </div>
           )}
         </Panel>
-        <div className="space-y-4">{can("gateway:evaluate") && <Simulator source={source} />}<Panel title="Applies to"><Assignment policy={policy} editable={editable} /></Panel></div>
+        <div className="space-y-4">{can("policies:simulate") && <Simulator source={source} />}<Panel title="Applies to"><Assignment policy={policy} editable={editable} /></Panel></div>
       </div>
     </>
   );

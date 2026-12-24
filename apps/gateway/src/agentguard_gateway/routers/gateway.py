@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Header, Query, Request
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 
-from agentguard_gateway.auth import EVALUATE, EXECUTE, Db, Principal, Reader, State, require
+from agentguard_gateway.auth import EVALUATE, EXECUTE, AgentReader, Db, Principal, State, require
 from agentguard_gateway.errors import not_found
 from agentguard_gateway.models import ExecutionTrace, GatewayRequest
 from agentguard_gateway.pagination import Cursor, Limit, Page, paginate
@@ -105,7 +105,7 @@ async def report_output(
 
 @router.get("/requests")
 async def list_requests(
-    p: Reader, db: Db, limit: Limit = 50, cursor: Cursor = None, agent_id: uuid.UUID | None = None,
+    p: AgentReader, db: Db, limit: Limit = 50, cursor: Cursor = None, agent_id: uuid.UUID | None = None,
     decision: Literal["allow", "redact", "require_approval", "block"] | None = None,
     environment: Literal["development", "staging", "production"] | None = None,
     tool: Annotated[str | None, Query(max_length=128)] = None,
@@ -128,7 +128,7 @@ async def _row(db: Db, p: Principal, request_id: uuid.UUID) -> GatewayRequest:
 
 
 @router.get("/requests/{request_id}")
-async def get_request(request_id: uuid.UUID, p: Reader, db: Db) -> RequestDetail:
+async def get_request(request_id: uuid.UUID, p: AgentReader, db: Db) -> RequestDetail:
     row = await _row(db, p, request_id)
     base = await load_response(db, row)
     return RequestDetail(
@@ -139,7 +139,7 @@ async def get_request(request_id: uuid.UUID, p: Reader, db: Db) -> RequestDetail
 
 
 @router.get("/requests/{request_id}/trace")
-async def get_trace(request_id: uuid.UUID, p: Reader, db: Db) -> TraceOut:
+async def get_trace(request_id: uuid.UUID, p: AgentReader, db: Db) -> TraceOut:
     row = await _row(db, p, request_id)
     t = await db.scalar(select(ExecutionTrace).where(ExecutionTrace.request_id == request_id))
     return TraceOut(request_id=row.id, decision=row.decision, status=row.status, stages=t.stages if t else [])

@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_PROJECT_ENVIRONMENT: ${{ github.workspace }}/venv
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { python-version: "3.13", enable-cache: true }
+      - run: uv sync --locked
+      - run: venv/bin/ruff check . && venv/bin/ruff format --check .
+      - run: venv/bin/mypy
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: security/models/minilm, key: "minilm-${{ hashFiles('benchmarks/src/agentguard_bench/train.py') }}" }
+      - run: venv/bin/agentguard-bench models
+      - run: python3 scripts/make_env.py && docker compose up -d --wait postgres redis && docker compose up -d opa
+      - name: Policy tests
+        run: docker run --rm -v "$PWD/security/rego:/r:ro" openpolicyagent/opa:1.23.3-static test /r
+      - name: Unit, integration and security tests with coverage
+        run: venv/bin/pytest tests -n 4 --cov --cov-report=term --cov-fail-under=85
+      - name: Generated API types are current
+        run: |
+          set -a; . ./.env; set +a
+          venv/bin/python scripts/export_openapi.py
+          git diff --exit-code packages/shared-types/openapi.json
+
+  typescript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-fund --no-audit
+      - run: npm run build -w packages/sdk-typescript
+      - run: npm run typecheck --workspaces --if-present
+      - run: npm run lint --workspaces --if-present
+      - run: npm test --workspaces --if-present
+      - run: npm run build -w apps/dashboard
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [python, typescript]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-fund --no-audit && cd apps/dashboard && npx playwright install --with-deps chromium-headless-shell
+      - name: Build and start the whole stack in containers
+        run: python3 scripts/make_env.py && docker compose --profile app up --build -d --wait
+      - run: npx playwright test workflow
+        working-directory: apps/dashboard
+      - if: failure()
+        run: docker compose --profile app logs --tail 200
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: playwright, path: apps/dashboard/test-results, retention-days: 7 }
+
+  supply-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with: { python-version: "3.13" }
+      - name: Python dependencies
+        run: |
+          uv export --locked --no-emit-workspace --no-hashes -q > requirements.txt
+          uvx pip-audit==2.9.0 --disable-pip --no-deps -r requirements.txt
+      - name: Node dependencies
+        run: npm audit --audit-level=high
+      - name: Secret scan
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --redact --no-banner

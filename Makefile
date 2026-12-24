@@ -8,7 +8,7 @@ WITH_ENV := set -a && . ./.env && set +a &&
 PYTHON ?= $(shell command -v python3.13 || command -v python3.12)
 
 .DEFAULT_GOAL := help
-.PHONY: help env sync models setup infra migrate dev gateway worker dashboard seed test test-unit test-integration test-rego test-e2e lint format typecheck types benchmark benchmark-load datasets audit-deps up down
+.PHONY: help env sync models setup infra migrate dev gateway worker dashboard seed test test-unit test-integration test-rego test-e2e lint format typecheck types benchmark benchmark-load datasets coverage examples audit-deps up down
 
 help: ## List the available commands
 	@grep -hE '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -89,6 +89,15 @@ benchmark: datasets ## Reproduce the detection and policy benchmarks
 
 benchmark-load: ## Load-test a gateway running on :8000 (GATEWAY_WORKERS=4 make gateway)
 	@$(WITH_ENV) AGENTGUARD_BENCH_OUTAGE=1 venv/bin/agentguard-bench load --requests 2000 --soak 75000
+
+coverage: ## Measure test coverage into benchmarks/reports/coverage.json
+	venv/bin/pytest tests -q -n 4 --cov --cov-report=json:var/coverage.json
+	$(PY) scripts/summarise_coverage.py
+
+examples: ## Run every example against a seeded gateway on :8000
+	npm run build -w packages/sdk-typescript
+	@for f in basic-agent/agent langgraph-agent/agent protected-rag/rag mcp-agent/client; do echo "== $$f"; $(PY) examples/$$f.py 2>/dev/null || exit 1; done
+	@echo "== typescript-agent"; npm start -s -w examples/typescript-agent
 
 audit-deps: ## Report known vulnerabilities in dependencies
 	$(UV) export --locked --no-emit-workspace --no-hashes -q | venv/bin/pip-audit --disable-pip --no-deps -r /dev/stdin

@@ -103,6 +103,8 @@ async def import_reports(db: Database, ws: uuid.UUID) -> int:
     async with db.session(ws) as s:
         await s.execute(delete(BenchmarkRun).where(BenchmarkRun.config["source"].astext == "report"))
         for path in sorted((ROOT / "benchmarks" / "reports").glob("*.json")):
+            if path.stem == "coverage":
+                continue
             r = json.loads(path.read_text())
             at = datetime.fromisoformat(r["environment"]["date"]).replace(tzinfo=UTC)
             run = BenchmarkRun(id=uuid.uuid4(), name=titles.get(r["name"], r["name"]), kind=r["name"], status="completed",

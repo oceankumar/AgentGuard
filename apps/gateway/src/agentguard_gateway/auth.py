@@ -37,9 +37,10 @@ BENCHMARKS = "benchmarks:run"
 REVEAL = "tokens:reveal"
 SETTINGS = "settings:write"
 MEMBERS = "members:write"
+SIMULATE = "policies:simulate"
 
-_DEV = {READ, EVALUATE, EXECUTE, AGENTS, TOOLS, KEYS, BENCHMARKS}
-_REVIEW = {READ, POLICIES, APPROVALS, INCIDENTS, AUDIT, REVEAL, BENCHMARKS}
+_DEV = {READ, EVALUATE, EXECUTE, AGENTS, TOOLS, KEYS, BENCHMARKS, SIMULATE}
+_REVIEW = {READ, POLICIES, APPROVALS, INCIDENTS, AUDIT, REVEAL, BENCHMARKS, SIMULATE}
 _ADMIN = _DEV | _REVIEW | {SETTINGS, MEMBERS}
 ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
     "owner": frozenset(_ADMIN),
@@ -183,10 +184,15 @@ async def principal(
     return p
 
 
-def require(permission: str, *, limited: bool = True) -> Callable[..., Awaitable[Principal]]:
+def require(
+    permission: str, *, limited: bool = True, own_agent: bool = False
+) -> Callable[..., Awaitable[Principal]]:
     async def dep(p: Annotated[Principal, Depends(principal)], state: State) -> Principal:
         if permission not in p.permissions:
             raise forbidden()
+        if permission == READ and p.agent_id and not own_agent:
+            # A hijacked agent must not be able to study the policies, people or incidents around it.
+            raise forbidden("This API key can only read its own agent's requests and approvals")
         if limited:
             await enforce_rate(state.redis, f"api:{p.actor}", state.settings.api_requests_per_minute)
         return p
@@ -195,3 +201,5 @@ def require(permission: str, *, limited: bool = True) -> Callable[..., Awaitable
 
 
 Reader = Annotated[Principal, Depends(require(READ))]
+# For endpoints that filter by the agent a key is bound to.
+AgentReader = Annotated[Principal, Depends(require(READ, own_agent=True))]

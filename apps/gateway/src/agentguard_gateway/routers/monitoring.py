@@ -21,6 +21,7 @@ from agentguard_gateway.auth import (
     AUDIT,
     INCIDENTS,
     READ,
+    AgentReader,
     Db,
     Principal,
     Reader,
@@ -74,7 +75,7 @@ class EventDetail(EventOut):
 
 @router.get("/events", tags=["events"])
 async def list_events(
-    p: Reader, db: Db, limit: Limit = 50, cursor: Cursor = None, severity: Sev | None = None,
+    p: AgentReader, db: Db, limit: Limit = 50, cursor: Cursor = None, severity: Sev | None = None,
     category: Annotated[str | None, Query(max_length=48)] = None, agent_id: uuid.UUID | None = None,
 ) -> Page[EventOut]:  # fmt: skip
     stmt = select(SecurityFinding)
@@ -117,7 +118,7 @@ async def stream_events(
 
 
 @router.get("/events/{event_id}", tags=["events"])
-async def get_event(event_id: uuid.UUID, p: Reader, db: Db) -> EventDetail:
+async def get_event(event_id: uuid.UUID, p: AgentReader, db: Db) -> EventDetail:
     f = await db.scalar(select(SecurityFinding).where(SecurityFinding.id == event_id))
     if f is None or (p.agent_id and f.agent_id != p.agent_id):
         raise not_found("Event")

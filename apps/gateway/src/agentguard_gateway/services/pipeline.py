@@ -567,7 +567,7 @@ class Pipeline:
             trace_row = ExecutionTrace(request_id=rid, stages=list(self.stages.items))
             self.db.add(trace_row)
             await self._incident(rid, agent, req.tool, v)
-            await audit.append(
+            await audit.append_and_commit(
                 self.db, self.p.workspace_id, "gateway.decision", actor=self.p.actor, request_id=rid, agent_id=agent.id,
                 decision=v.decision.value, tool=req.tool, mode=mode, reason=reason, risk_score=risk.score,
                 risk_version=risk.version, detector_version=detector_version, gateway_ms=row.gateway_ms,
@@ -575,7 +575,6 @@ class Pipeline:
                 approval_id=str(approval.id) if approval else str(ref.id) if ref else None,
                 findings=[{"category": f.category, "rule": f.rule, "severity": f.severity.value} for f in v.findings[:20]],
             )  # fmt: skip
-            await self.db.commit()
             d["committed"] = True
         if v.decision is Decision.BLOCK:
             try:
@@ -718,12 +717,11 @@ class Pipeline:
         trace_row.stages = list(self.stages.items)
         self._add_findings(row.id, row.agent_id, found)
         self.db.add_all(t for t in self._tokens if t not in self.db)
-        await audit.append(
+        await audit.append_and_commit(
             self.db, self.p.workspace_id, "gateway.execution", actor=self.p.actor, request_id=row.id, agent_id=row.agent_id,
             decision=row.decision, tool=row.tool_name, status=status, error=error, tool_ms=tool_ms,
             findings=[{"category": f.category, "rule": f.rule, "severity": f.severity.value} for f in found[:20]],
         )  # fmt: skip
-        await self.db.commit()
 
     async def report_output(self, request_id: uuid.UUID, report: OutputReport) -> OutputVerdict:
         """Inspect what an externally executed tool returned, before the agent sees it."""

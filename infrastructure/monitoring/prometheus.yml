@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 10s
+rule_files: [/etc/prometheus/alerts.yml]
+scrape_configs:
+  # With several uvicorn workers each scrape reaches one of them; run one process per container
+  # and scale containers when you need exact totals (docs/deployment.md).
+  - job_name: agentguard-gateway
+    metrics_path: /api/v1/metrics
+    authorization: { credentials_file: /tmp/token }
+    static_configs:
+      - targets: ["gateway:8000", "host.docker.internal:8000"]

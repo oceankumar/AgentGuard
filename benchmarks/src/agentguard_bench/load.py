@@ -190,6 +190,15 @@ def _policy_engine_outage(rig: Rig) -> dict[str, Any]:
     }  # fmt: skip
 
 
+def _spread(rigs: list[Rig], requests: int) -> dict[str, Any]:
+    """100 agents, ten in each of ten workspaces."""
+    t0 = time.perf_counter()
+    with ProcessPoolExecutor(len(rigs)) as pool:
+        jobs = [pool.submit(_shard, r.url, r.key, r.agents[:10], requests // len(rigs), None) for r in rigs]
+        samples = [s for j in jobs for s in j.result()]
+    return _summarise(samples, time.perf_counter() - t0)
+
+
 def run(url: str, requests: int, soak: int = 0) -> dict[str, Any]:
     rig = Rig(url)
     results: dict[str, Any] = {}
@@ -210,9 +219,11 @@ def run(url: str, requests: int, soak: int = 0) -> dict[str, Any]:
                 f"{scenario}@{level}: {m['requests_per_second']} rps, overhead {m['gateway_overhead']}",
                 flush=True,
             )
+    # The audit chain orders writes within one workspace, so also measure many workspaces at once.
+    rigs = [Rig(url) for _ in range(10)]
+    results["semantic_detection_10_workspaces"] = _spread(rigs, requests)
     if soak:
-        samples, wall = rig.drive(max(LEVELS), soak)
-        results[f"soak@{max(LEVELS)}"] = _summarise(samples, wall) | {"concurrency": max(LEVELS)}
+        results["soak_10_workspaces"] = _spread(rigs, soak)
     results["cold_start"] = _cold_start()
     if os.environ.get("AGENTGUARD_BENCH_OUTAGE") == "1":
         results["policy_engine_outage"] = _policy_engine_outage(rig)

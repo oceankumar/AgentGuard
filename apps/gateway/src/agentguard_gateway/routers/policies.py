@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
-from agentguard_gateway.auth import EVALUATE, POLICIES, Db, Principal, Reader, State, require
+from agentguard_gateway.auth import POLICIES, SIMULATE, Db, Principal, Reader, State, require
 from agentguard_gateway.errors import ApiError, conflict, not_found
 from agentguard_gateway.models import Agent, AgentPolicy, Policy, PolicyVersion
 from agentguard_gateway.services import audit
@@ -227,7 +227,7 @@ async def validate_policy(body: PolicySource, p: Reader) -> dict[str, Any]:
 
 @router.post("/simulate")
 async def simulate_draft(
-    body: SimulationIn, p: Annotated[Principal, Depends(require(EVALUATE))], state: State
+    body: SimulationIn, p: Annotated[Principal, Depends(require(SIMULATE))], state: State
 ) -> SimulationOut:
     """Evaluate an unsaved draft."""
     if body.source is None:
@@ -320,7 +320,7 @@ async def _simulate(
 async def simulate(
     policy_id: uuid.UUID,
     body: SimulationIn,
-    p: Annotated[Principal, Depends(require(EVALUATE))],
+    p: Annotated[Principal, Depends(require(SIMULATE))],
     state: State,
     db: Db,
 ) -> SimulationOut:

@@ -1,0 +1,3 @@
+apiVersion: 1
+providers:
+  - { name: AgentGuard, type: file, options: { path: /var/lib/grafana/dashboards } }

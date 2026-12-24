@@ -147,7 +147,30 @@ async def test_agent_bound_key(tenant):
     )
     assert r.status_code == 403
     assert (await tenant.api.post("/tools", json={"name": "x", "category": "custom"})).status_code == 403
-    assert (await tenant.api.get("/audit")).status_code == 403
+    for path in (
+        "/audit",
+        "/agents",
+        "/tools",
+        "/policies",
+        "/incidents",
+        "/analytics/overview",
+        "/benchmarks",
+        f"/workspaces/{tenant.workspace_id}/members",
+    ):
+        assert (await tenant.api.get(path)).status_code == 403, path
+    pid = (await tenant.policy("name: p\ndefault_action: allow"))["id"]
+    assert (await tenant.api.post(f"/policies/{pid}/simulate", json={"tool": "x"})).status_code == 403
+    mine = (await tenant.call("wait", {"seconds": 0})).json()["request_id"]
+    other = await tenant.client.post(
+        "/gateway/execute", json={"agent_id": "other", "tool": "wait", "arguments": {"seconds": 0}}
+    )
+    listed = [r["id"] for r in (await tenant.api.get("/gateway/requests")).json()["items"]]
+    assert listed == [mine]
+    assert (await tenant.api.get(f"/gateway/requests/{other.json()['request_id']}")).status_code == 404
+    assert all(
+        e["request_id"] != other.json()["request_id"]
+        for e in (await tenant.api.get("/events")).json()["items"]
+    )
 
 
 async def test_revoked_key_stops_working_immediately(tenant):

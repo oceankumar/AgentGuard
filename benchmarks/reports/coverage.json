@@ -1,0 +1,13 @@
+{
+  "security": 0.9361,
+  "gateway": 0.8906,
+  "sdk_python": 0.8761,
+  "measure": "lines and branches",
+  "tests": 207,
+  "tests_by_suite": {
+    "python": 162,
+    "rego": 14,
+    "typescript": 13,
+    "browser": 18
+  }
+}
