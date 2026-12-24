@@ -263,7 +263,7 @@ The tool itself took {
 - **Model start-up.** Loading takes {R["cold_start"]["load_ms"]:.0f} ms, the first score {
     R["cold_start"]["first_score_ms"]:.1f} ms, later ones {R["cold_start"]["warm_score_ms"]:.1f} ms.
 
-Clients, gateway and databases shared one laptop in normal desktop use, so these are not capacity figures for a deployment. The stack ran in containers, as `make up` starts it.
+Clients, gateway and databases shared one laptop in normal desktop use, so these are not capacity figures for a deployment. The stack ran in containers, as `make up` starts it. Each level is a single short run, so expect differences of a few tens of percent between runs: that is why the cheapest scenario is not always the fastest here.
 
 **What limits it.** The CPU. With 100 agents, the four gateway workers were fully busy while Postgres and the clients competed for the same ten cores; from about ten agents on, more agents only wait longer. A request costs roughly 7 ms of Python time. An earlier design queued every request for one audit lock per workspace, and [ADR 6](adr/0006-audit-chain-in-the-database.md) describes how that queue was removed.
 
@@ -294,7 +294,7 @@ evidence = f"""# Résumé evidence
 
 Every figure below was measured by code in this repository on {env["date"]}, on: {
     machine
-}. All traffic and most test data are synthetic. Nothing here describes real users.
+}. All load-test traffic is synthetic. Detection was measured on public datasets plus generated examples. Nothing here describes real users.
 
 {
     table(

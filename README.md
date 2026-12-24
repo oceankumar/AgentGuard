@@ -18,6 +18,13 @@ Detection is evidence, not permission: no detector can override a policy block. 
 ## Measured results
 
 <!-- results -->
+|  | Measured |
+| --- | ---: |
+| Prompt-injection recall | 94.8% on 7,103 held-out cases (goal: 95%) |
+| False-positive rate | 3.1% (goal: below 3%) |
+| Policy decisions as expected | 5,000 of 5,000 |
+| P95 gateway overhead | 43 ms with 10 concurrent agents, 404 ms with 100 |
+| Throughput | 304 requests/s with 100 agents, on one laptop |
 <!-- /results -->
 
 Read [docs/benchmarks.md](docs/benchmarks.md) for the method, weak spots and raw data. AgentGuard does not stop every attack; the [threat model](docs/threat-model.md) says what remains.

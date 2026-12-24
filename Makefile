@@ -71,6 +71,7 @@ lint: ## Lint and check formatting
 
 typecheck: ## mypy and tsc in strict mode
 	venv/bin/mypy
+	npm run build -w packages/sdk-typescript
 	npm run typecheck --workspaces --if-present
 
 format:

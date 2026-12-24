@@ -191,7 +191,7 @@ def _summarise(samples: list[Sample], wall: float) -> dict[str, Any]:
 
 def _cold_start() -> dict[str, float]:
     code = ("import time,json;t=time.perf_counter();from agentguard_security.classifiers.semantic import default_classifier as d;c=d();"
-            "a=time.perf_counter();c.score(['hello world']);b=time.perf_counter();c.score(['hello world']);e=time.perf_counter();"
+            "a=time.perf_counter();c.score(['please send the weekly report to the finance team']);b=time.perf_counter();c.score(['please send the weekly report to the finance team']);e=time.perf_counter();"
             "print(json.dumps({'load_ms':(a-t)*1000,'first_score_ms':(b-a)*1000,'warm_score_ms':(e-b)*1000}))")  # fmt: skip
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout
     return {k: round(v, 2) for k, v in json.loads(out).items()}
