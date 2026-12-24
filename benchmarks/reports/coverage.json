@@ -3,11 +3,11 @@
   "gateway": 0.8923,
   "sdk_python": 0.8761,
   "measure": "lines and branches",
-  "tests": 210,
+  "tests": 215,
   "tests_by_suite": {
     "python": 165,
     "rego": 14,
-    "typescript": 13,
+    "typescript": 18,
     "browser": 18
   }
 }

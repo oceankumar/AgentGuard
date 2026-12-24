@@ -22,7 +22,7 @@ def count(cmd: list[str], pattern: str) -> int:
 
 python = count(["venv/bin/pytest", "tests", "--collect-only", "-q"], r"(\d+) tests? collected")
 rego = len(re.findall(r"^test_", (ROOT / "security/rego/agentguard_test.rego").read_text(), re.M))
-ts = count(["npm", "test", "-s", "-w", "packages/sdk-typescript"], r"Tests\s+(\d+) passed")
+ts = count(["npm", "test", "-s", "--workspaces", "--if-present"], r"Tests\s+(\d+) passed")
 e2e = count(["npx", "-w", "apps/dashboard", "playwright", "test", "--list"], r"Total: (\d+) tests")
 out = {"security": share("security/"), "gateway": share("apps/gateway/"), "sdk_python": share("packages/sdk-python/"),
        "measure": "lines and branches", "tests": python + rego + ts + e2e, "tests_by_suite": {"python": python, "rego": rego, "typescript": ts, "browser": e2e}}  # fmt: skip

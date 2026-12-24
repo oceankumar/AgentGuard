@@ -19,10 +19,10 @@ Every figure below was measured by code in this repository on 2026-12-24, on: Ap
 | Concurrent simulated agents | 100 | same | same |
 | Test coverage, security engines | 93.6% | `coverage.json` | `make coverage` |
 | Test coverage, gateway | 89.2% | same | same |
-| Automated tests | 210 | same | `make test`, `make test-e2e` |
+| Automated tests | 215 | same | `make test`, `make test-e2e` |
 | Working integration examples | 5 | [examples](../examples) | `make examples` |
 
-Raw results are in [benchmarks/reports](../benchmarks/reports). Results were generated at or after commit `c8abd14`.
+Raw results are in [benchmarks/reports](../benchmarks/reports). Results were generated at or after commit `cd521fb`.
 
 ## Bullets the numbers support
 
