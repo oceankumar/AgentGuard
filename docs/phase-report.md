@@ -25,7 +25,7 @@ What was built against the specification, phase by phase. Test commands: `make t
 ## Not done
 
 - A demo recording.
-- Publishing packages, deploying publicly, or creating a repository on GitHub. These need the owner's approval, and CI has therefore never run on GitHub.
+- Publishing packages to PyPI or npm, and deploying publicly. These need the owner's approval.
 - The LLM judge is tested against a stand-in, not a real model, and was not benchmarked.
 - The goals for recall, false positives and overhead at 100 agents: see [benchmarks](benchmarks.md) for what was reached.
 
