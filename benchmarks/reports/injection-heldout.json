@@ -18,7 +18,7 @@
       "tokenizers": "1.0.0",
       "numpy": "2.5.5"
     },
-    "git_commit": "bd75423"
+    "git_commit": "c0ef32d"
   },
   "results": {
     "no_gateway": {

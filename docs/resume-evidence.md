@@ -22,7 +22,7 @@ Every figure below was measured by code in this repository on 2026-12-24, on: Ap
 | Automated tests | 210 | same | `make test`, `make test-e2e` |
 | Working integration examples | 5 | [examples](../examples) | `make examples` |
 
-Raw results are in [benchmarks/reports](../benchmarks/reports). Results were generated at or after commit `3b14e12`.
+Raw results are in [benchmarks/reports](../benchmarks/reports). Results were generated at or after commit `c8abd14`.
 
 ## Bullets the numbers support
 
