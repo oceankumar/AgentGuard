@@ -1,0 +1,20 @@
+[project]
+name = "agentguard-bench"
+version = "1.0.0"
+description = "Reproducible evaluation and load benchmarks for AgentGuard"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = ["agentguard-security","httpx>=0.28","numpy>=2","pyarrow>=21","scikit-learn>=1.7","psutil>=7"]
+
+[project.scripts]
+agentguard-bench = "agentguard_bench.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentguard_bench"]
+
+[tool.uv.sources]
+agentguard-security = { workspace = true }

@@ -1,0 +1,19 @@
+[project]
+name = "agentguard-worker"
+version = "1.0.0"
+description = "AgentGuard background worker"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = ["agentguard-gateway","agentguard-security","agentguard-bench","saq>=0.24"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentguard_worker"]
+
+[tool.uv.sources]
+agentguard-gateway = { workspace = true }
+agentguard-security = { workspace = true }
+agentguard-bench = { workspace = true }

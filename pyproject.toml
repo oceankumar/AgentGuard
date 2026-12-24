@@ -1,0 +1,82 @@
+[project]
+name = "agentguard-workspace"
+version = "1.0.0"
+description = "AgentGuard monorepo (virtual workspace root)"
+requires-python = ">=3.12"
+dependencies = [
+  "agentguard-security",
+  "agentguard-gateway",
+  "agentguard-worker",
+  "agentguard-sdk",
+  "agentguard-mcp-proxy",
+  "agentguard-bench",
+]
+
+[dependency-groups]
+dev = [
+  "hypothesis>=6.150",
+  "mypy>=1.18",
+  "pip-audit>=2.9",
+  "pytest>=8.4",
+  "pytest-asyncio>=1.2",
+  "pytest-cov>=7.0",
+  "pytest-xdist>=3.8",
+  "ruff>=0.14",
+  "types-jsonschema",
+  "types-pyyaml",
+]
+examples = ["langgraph>=1.0"]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "examples"]
+
+[tool.uv.workspace]
+members = ["security", "apps/gateway", "apps/worker", "packages/sdk-python", "packages/mcp-proxy", "benchmarks"]
+
+[tool.uv.sources]
+agentguard-security = { workspace = true }
+agentguard-gateway = { workspace = true }
+agentguard-worker = { workspace = true }
+agentguard-sdk = { workspace = true }
+agentguard-mcp-proxy = { workspace = true }
+agentguard-bench = { workspace = true }
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["node_modules", ".tools"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S", "ASYNC", "RUF", "SIM", "PT", "T20"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003", "B008", "S101", "SIM117"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "T20"]
+"scripts/**" = ["T20", "S"]
+"examples/**" = ["T20", "S"]
+"benchmarks/**" = ["T20", "S311", "S603", "S607"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+files = ["security/src", "apps/gateway/src", "apps/worker/src", "packages/sdk-python/src", "packages/mcp-proxy/src", "benchmarks/src"]
+
+[[tool.mypy.overrides]]
+module = ["onnxruntime.*", "tokenizers.*", "sklearn.*", "saq.*", "pyarrow.*", "asyncpg.*", "joblib.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+addopts = "-ra"
+pythonpath = ["."]
+markers = ["slow: long-running test"]
+
+[tool.coverage.run]
+branch = true
+source = ["agentguard_security", "agentguard_gateway", "agentguard"]
+concurrency = ["greenlet", "thread"]

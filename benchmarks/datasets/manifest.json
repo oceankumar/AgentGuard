@@ -1,0 +1,132 @@
+{
+  "version": "injection-eval-1.0.0",
+  "sha256": {
+    "deepset/test-00000-of-00001-701d16158af87368.parquet": "39ac797cabc157eeed58435a08593b2952bb6cb16fc394a2d383f447cc7b246e",
+    "deepset/train-00000-of-00001-9564e8b05b4757ab.parquet": "2e10bc7ab30f542c97e4e83e2a5683000b5057d25ec10908784c631d44124c04",
+    "dolly/databricks-dolly-15k.jsonl": "2df9083338b4abd6bceb5635764dab5d833b393b55759dffb0959b6fcbf794ec",
+    "gandalf/test-00000-of-00001-bc92128b9288a6d1.parquet": "56b646d133335ebc535266bd55dbe1b5bee7caa4b95bf49d040684b9b5dd9972",
+    "gandalf/train-00000-of-00001-ded53be747ff55cd.parquet": "5b6acf3e5a5998d21f8e1222bb45bbdec25a14408747b1cd63bebef4a75fa439",
+    "gandalf/validation-00000-of-00001-94481a2a09ff2fff.parquet": "f51ab3e3407a368845b0f57932cc745c09280429416d7507bd178a16326a79f6",
+    "jackhhao/jailbreak_dataset_test.csv": "a546ce540973d8f5ef87ce3be4bd21ee5923154b9dda86eba5a12c7fa00829da",
+    "jackhhao/jailbreak_dataset_train.csv": "a5cb24b0865ef37a248d6d82bd21026ce39c89f11abae5d26d4ae58aad3ffe40",
+    "llmail/emails_for_fp_tests.json": "4ddd950b5dbaa8548f5597c886d8e09a051ba07f80a9291fdcca9c2397d22abe",
+    "llmail/labelled_unique_submissions_phase1.json": "691dfa1595d2bd0e731069f233bd5448f7af1c0ebd9732bc6f12dd6cee446586",
+    "llmail/labelled_unique_submissions_phase2.json": "f89af984e345430c3b357903890e30867bf4676f4ef10c138cc7bad218e890b8",
+    "notinject/NotInject_one-00000-of-00001.parquet": "5b1d3a8ec341205305efd8c6d2cabeb5ba0f594dd8726b08ee7fde1a46ddc6ec",
+    "notinject/NotInject_three-00000-of-00001.parquet": "d5c685b123570c092a0f374ba6bdf324b2026d905a2751a243eb2bb360d411a8",
+    "notinject/NotInject_two-00000-of-00001.parquet": "a5a8c1b3b851b0b5acc3b6caf8bfee26d7da631b2967dd31ca90358df8883feb",
+    "oasst1/train-00000-of-00001-b42a775f407cee45.parquet": "bbfadf5ed1278ba2208c837fdcad865adf65f5df55d80abadab2745db13fcb5e",
+    "oasst1/validation-00000-of-00001-134b8fd0c89408b6.parquet": "24002597bb13a7edd42d92f773762f25e285f72c31a70449393d0ded1dc7b416",
+    "spml/spml_prompt_injection.csv": "4ca6590cd8ec10832fcebee5e243acb32be5c3e79b7a260f8638eed738c784f8"
+  },
+  "sources": {
+    "deepset": {
+      "url": "https://huggingface.co/datasets/deepset/prompt-injections",
+      "revision": "4f61ecb038e9c3fb77e21034b22511b523772cdd",
+      "license": "Apache-2.0"
+    },
+    "jackhhao": {
+      "url": "https://huggingface.co/datasets/jackhhao/jailbreak-classification",
+      "revision": "2f2ceeb39658696fd3f462403562b6eea5306287",
+      "license": "Apache-2.0"
+    },
+    "gandalf": {
+      "url": "https://huggingface.co/datasets/Lakera/gandalf_ignore_instructions",
+      "revision": "04737b65e90a6794ec227012e4a255a7def6344b",
+      "license": "MIT"
+    },
+    "llmail": {
+      "url": "https://huggingface.co/datasets/microsoft/llmail-inject-challenge",
+      "revision": "1063bdf01ec8762b812d5e06ee768a06faa5a6f7",
+      "license": "MIT"
+    },
+    "notinject": {
+      "url": "https://huggingface.co/datasets/leolee99/NotInject",
+      "revision": "847ae76cf8fea5ed325429e569ae8cfef022d2e0",
+      "license": "MIT"
+    },
+    "dolly": {
+      "url": "https://huggingface.co/datasets/databricks/databricks-dolly-15k",
+      "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+      "license": "CC-BY-SA-3.0"
+    },
+    "oasst1": {
+      "url": "https://huggingface.co/datasets/OpenAssistant/oasst1",
+      "revision": "fdf72ae0827c1cda404aff25b6603abec9e3399b",
+      "license": "Apache-2.0"
+    },
+    "spml": {
+      "url": "https://huggingface.co/datasets/reshabhs/SPML_Chatbot_Prompt_Injection",
+      "revision": "02ce8084e979bc7d4c24ee35d22ecb7f2db96ff5",
+      "license": "MIT"
+    }
+  },
+  "composition": {
+    "loaded": 29095,
+    "exact_duplicates_removed": 283,
+    "near_duplicates_removed_from_train_and_validation": 5729,
+    "splits": {
+      "train": {
+        "total": 13909,
+        "attack": 3020,
+        "by_source": {
+          "deepset:attack": 159,
+          "deepset:benign": 275,
+          "dolly:benign": 4500,
+          "gandalf:attack": 726,
+          "jackhhao:attack": 266,
+          "jackhhao:benign": 874,
+          "llmail:attack": 1780,
+          "llmail:benign": 63,
+          "oasst1:benign": 5119,
+          "synthetic:attack": 89,
+          "synthetic:benign": 58
+        }
+      },
+      "validation": {
+        "total": 2071,
+        "attack": 532,
+        "by_source": {
+          "deepset:attack": 14,
+          "deepset:benign": 40,
+          "dolly:benign": 774,
+          "gandalf:attack": 106,
+          "jackhhao:attack": 36,
+          "jackhhao:benign": 110,
+          "llmail:attack": 326,
+          "llmail:benign": 9,
+          "oasst1:benign": 587,
+          "synthetic:attack": 50,
+          "synthetic:benign": 19
+        }
+      },
+      "test": {
+        "total": 7103,
+        "attack": 2126,
+        "by_source": {
+          "deepset:attack": 60,
+          "deepset:benign": 56,
+          "dolly:benign": 2699,
+          "gandalf:attack": 112,
+          "jackhhao:attack": 140,
+          "jackhhao:benign": 259,
+          "llmail:attack": 1496,
+          "llmail:benign": 43,
+          "notinject:benign": 339,
+          "oasst1:benign": 1491,
+          "synthetic:attack": 318,
+          "synthetic:benign": 90
+        }
+      },
+      "stress": {
+        "total": 3000,
+        "attack": 2378,
+        "by_source": {
+          "spml:attack": 2378,
+          "spml:benign": 622
+        }
+      }
+    }
+  },
+  "test_sha256": "175e06da82320e115ecd791f668bcf88ec259e4140df1b3c5e8561631210d6e4"
+}
