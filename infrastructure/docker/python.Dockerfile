@@ -1,5 +1,5 @@
 # Gateway, worker and migrations share one image; the command selects the role.
-FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS build
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS build
 RUN pip install --no-cache-dir uv==0.14.0
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/opt/venv
@@ -20,7 +20,7 @@ RUN uv sync --locked --no-default-groups --no-editable
 # Pinned revision, verified by checksum.
 RUN AGENTGUARD_MODEL_DIR=/app/security/models /opt/venv/bin/agentguard-bench models
 
-FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 RUN useradd --system --uid 10001 --no-create-home agentguard
 WORKDIR /app
 COPY --from=build /opt/venv /opt/venv
